@@ -151,13 +151,13 @@ export function UsrBitCellCanvas({ state, setState, microStep, onPulse }) {
 
       {/* 4:1 MUX Block */}
       <polygon
-        points="385,62 455,95 455,205 385,238"
+        points="385,60 475,92 475,208 385,240"
         fill={microStep === 2 ? '#ecfdf5' : '#ffffff'}
         stroke={microStep === 2 ? '#059669' : '#0f172a'}
         strokeWidth={microStep === 2 ? 3 : 2}
       />
-      <text x="418" y="152" fill="#065f46" fontSize="12" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">MUX</text>
-      <text x="418" y="168" fill="#059669" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">4:1</text>
+      <text x="452" y="146" fill="#065f46" fontSize="11" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">MUX</text>
+      <text x="452" y="162" fill="#059669" fontSize="9.5" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">4:1</text>
       {['I0:Hold', 'I1:R_In', 'I2:L_In', 'I3:Par'].map((lbl, i) => (
         <text key={lbl} x="392" y={83 + i * 43} fill={s === i ? '#059669' : '#64748b'} fontSize="8.5" fontWeight={s === i ? '800' : '600'} fontFamily="JetBrains Mono">
           {lbl}
@@ -165,8 +165,8 @@ export function UsrBitCellCanvas({ state, setState, microStep, onPulse }) {
       ))}
 
       {/* Stage 2 Wire MUX -> DFF.D */}
-      <path d="M 455 150 L 615 150" fill="none" stroke={col(2)} strokeWidth={w(2)} className={cls(2)} />
-      <Packet step={2} path="M 455 150 L 615 150" dur="0.7s" />
+      <path d="M 475 150 L 615 150" fill="none" stroke={col(2)} strokeWidth={w(2)} className={cls(2)} />
+      <Packet step={2} path="M 475 150 L 615 150" dur="0.7s" />
       <text x="535" y="140" fill="#059669" fontSize="10.5" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
         D = {ev.muxOut} ({ev.sourceName})
       </text>
