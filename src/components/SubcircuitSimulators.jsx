@@ -448,7 +448,74 @@ export function ShiftFeedbackCanvas({ state, setState, microStep }) {
   );
 }
 
-/* ==================== 4. StatusFlagUnit ==================== */
+/* ==================== Reusable ANSI/IEEE Logic Gate Symbols ==================== */
+function GateNot({ x, y, active = false, label }) {
+  return (
+    <g>
+      <polygon
+        points={`${x},${y - 12} ${x + 28},${y} ${x},${y + 12}`}
+        fill={active ? '#ecfdf5' : '#ffffff'}
+        stroke={active ? '#059669' : '#0f172a'}
+        strokeWidth="2"
+      />
+      <circle cx={x + 33} cy={y} r="4.5" fill="#ffffff" stroke={active ? '#059669' : '#0f172a'} strokeWidth="2" />
+      {label && (
+        <text x={x + 14} y={y - 16} fill="#059669" fontSize="9" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
+          {label}
+        </text>
+      )}
+    </g>
+  );
+}
+
+function GateAnd({ x, y, w = 54, h = 36, active = false, label, sub }) {
+  const r = h / 2;
+  const rx = x + w - r;
+  const d = `M ${x} ${y - r} L ${rx} ${y - r} A ${r} ${r} 0 0 1 ${rx} ${y + r} L ${x} ${y + r} Z`;
+  return (
+    <g>
+      <path d={d} fill={active ? '#ecfdf5' : '#ffffff'} stroke={active ? '#059669' : '#0f172a'} strokeWidth={active ? 2.6 : 2} />
+      {label && (
+        <text x={x + w * 0.44} y={y + (sub ? -2 : 4)} fill={active ? '#065f46' : '#0f172a'} fontSize="10" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
+          {label}
+        </text>
+      )}
+      {sub && (
+        <text x={x + w * 0.44} y={y + 10} fill="#059669" fontSize="8" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">
+          {sub}
+        </text>
+      )}
+    </g>
+  );
+}
+
+function GateOr({ x, y, w = 64, h = 44, active = false, label, bubble = false, xor = false }) {
+  const r = h / 2;
+  const d = `M ${x} ${y - r} Q ${x + w * 0.52} ${y - r} ${x + w} ${y} Q ${x + w * 0.52} ${y + r} ${x} ${y + r} Q ${x + 15} ${y} ${x} ${y - r} Z`;
+  return (
+    <g>
+      {xor && (
+        <path
+          d={`M ${x - 8} ${y - r} Q ${x + 7} ${y} ${x - 8} ${y + r}`}
+          fill="none"
+          stroke={active ? '#059669' : '#0f172a'}
+          strokeWidth={active ? 2.6 : 2}
+        />
+      )}
+      <path d={d} fill={active ? '#ecfdf5' : '#ffffff'} stroke={active ? '#059669' : '#0f172a'} strokeWidth={active ? 2.6 : 2} />
+      {bubble && (
+        <circle cx={x + w + 5} cy={y} r="4.8" fill="#ffffff" stroke={active ? '#059669' : '#0f172a'} strokeWidth="2" />
+      )}
+      {label && (
+        <text x={x + w * 0.48} y={y + 4} fill={active ? '#065f46' : '#0f172a'} fontSize="10" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
+          {label}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/* ==================== 4. StatusFlagUnit (Real NOR & XOR Logic Gates!) ==================== */
 export function StatusFlagCanvas({ state, setState, microStep }) {
   const { q } = state;
   const bits = getBits(q);
@@ -456,9 +523,9 @@ export function StatusFlagCanvas({ state, setState, microStep }) {
   const { col, w, cls, Packet } = useStepWire(microStep);
 
   return (
-    <CanvasShell title="Subcircuit 4: StatusFlagUnit (Nibbles + NOR8 Zero + XOR8 Parity + Sign)" microStep={microStep}>
-      <text x="560" y="26" fill="#334155" fontSize="13" fontWeight="700" textAnchor="middle">
-        StatusFlagUnit: Splits Q[7:0] into Hex Nibbles and Evaluates Zero (Z), Parity (P), and Sign (N)
+    <CanvasShell title="Subcircuit 4: StatusFlagUnit (Nibbles + 8-Input NOR Gate + 8-Input XOR Gate + Sign)" microStep={microStep} height={445}>
+      <text x="560" y="24" fill="#334155" fontSize="13" fontWeight="700" textAnchor="middle">
+        StatusFlagUnit: Splits Q[7:0] into Hex Nibbles and Uses NOR &amp; XOR Gates for Zero (Z), Parity (P), and Sign (N)
       </text>
 
       <text x="50" y="184" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">Q[7:0]</text>
@@ -470,6 +537,7 @@ export function StatusFlagCanvas({ state, setState, microStep }) {
         </g>
       ))}
 
+      {/* Stage 1 & 2 Splitter -> Hi_Nib / Lo_Nib */}
       <path d="M 262 180 L 340 180" fill="none" stroke={col(1)} strokeWidth={w(1)} className={cls(1)} />
       <Packet step={1} path="M 262 180 L 340 180" />
       <polygon points="340,152 365,142 365,218 340,208" fill={microStep === 2 ? '#ecfdf5' : '#ffffff'} stroke="#0f172a" strokeWidth="2" />
@@ -480,23 +548,38 @@ export function StatusFlagCanvas({ state, setState, microStep }) {
       <Packet step={2} path="M 365 155 L 740 155 L 740 85 L 860 85" />
       <Packet step={2} path="M 365 205 L 740 205 L 740 140 L 860 140" />
 
-      <path d="M 300 180 L 300 265 L 540 265" fill="none" stroke={col(3)} strokeWidth={w(3)} className={cls(3)} />
-      <path d="M 300 265 L 300 325 L 540 325" fill="none" stroke={col(3)} strokeWidth={w(3)} className={cls(3)} />
-      <path d="M 300 325 L 300 380 L 860 380" fill="none" stroke={col(3)} strokeWidth={w(3)} className={cls(3)} />
-      <Packet step={3} path="M 300 180 L 300 265 L 540 265" />
+      {/* Bus fan-out into NOR Gate, XOR Gate, and Q7 Sign tap */}
+      <path d="M 300 180 L 300 264 L 545 264" fill="none" stroke={col(3)} strokeWidth={w(3)} className={cls(3)} />
+      <path d="M 300 264 L 300 338 L 538 338" fill="none" stroke={col(3)} strokeWidth={w(3)} className={cls(3)} />
+      <path d="M 300 338 L 300 404 L 860 404" fill="none" stroke={col(3)} strokeWidth={w(3)} className={cls(3)} />
+      <Packet step={3} path="M 300 180 L 300 264 L 545 264" />
+      <Packet step={3} path="M 300 264 L 300 338 L 538 338" />
 
-      <rect x="540" y="242" width="140" height="44" rx="12" fill={microStep === 3 ? '#ecfdf5' : '#ffffff'} stroke={fl.z ? '#059669' : '#0f172a'} strokeWidth="2" />
-      <text x="610" y="263" fill="#065f46" fontSize="11" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">8-Input NOR</text>
-      <text x="610" y="278" fill="#64748b" fontSize="9" textAnchor="middle" fontFamily="JetBrains Mono">All zeros? Z={fl.z}</text>
+      {/* 8-Input Fan-In Stubs + True Curved NOR Gate */}
+      {[-14, -7, 0, 7, 14].map((dy) => (
+        <line key={`nor_in_${dy}`} x1="518" y1={264 + dy} x2="554" y2={264 + dy} stroke={col(3)} strokeWidth="1.4" />
+      ))}
+      <line x1="518" y1="250" x2="518" y2="278" stroke={col(3)} strokeWidth="2.5" />
+      <GateOr x={545} y={264} w={74} h={50} active={microStep === 3 || fl.z === 1} label="NOR8" bubble />
+      <text x="582" y="301" fill="#64748b" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">
+        All 8 = 0? → Z={fl.z}
+      </text>
 
-      <rect x="540" y="302" width="140" height="44" rx="12" fill={microStep === 3 ? '#ecfdf5' : '#ffffff'} stroke={fl.p ? '#059669' : '#0f172a'} strokeWidth="2" />
-      <text x="610" y="323" fill="#065f46" fontSize="11" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">8-Input XOR</text>
-      <text x="610" y="338" fill="#64748b" fontSize="9" textAnchor="middle" fontFamily="JetBrains Mono">{fl.onesCount} ones (P={fl.p})</text>
+      {/* 8-Input Fan-In Stubs + True Double-Arc XOR Gate */}
+      {[-14, -7, 0, 7, 14].map((dy) => (
+        <line key={`xor_in_${dy}`} x1="518" y1={338 + dy} x2="544" y2={338 + dy} stroke={col(3)} strokeWidth="1.4" />
+      ))}
+      <line x1="518" y1="324" x2="518" y2="352" stroke={col(3)} strokeWidth="2.5" />
+      <GateOr x={545} y={338} w={74} h={50} active={microStep === 3 || fl.p === 1} label="XOR8" xor />
+      <text x="582" y="375" fill="#64748b" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">
+        {fl.onesCount} ON (Odd?) → P={fl.p}
+      </text>
 
-      <path d="M 680 265 L 860 265" fill="none" stroke={col(4)} strokeWidth={w(4)} className={cls(4)} />
-      <path d="M 680 325 L 860 325" fill="none" stroke={col(4)} strokeWidth={w(4)} className={cls(4)} />
-      <Packet step={4} path="M 680 265 L 860 265" />
-      <Packet step={4} path="M 680 325 L 860 325" />
+      {/* Stage 4 Wires Gate Outputs -> LEDs & Pins */}
+      <path d="M 629 264 L 860 264" fill="none" stroke={col(4)} strokeWidth={w(4)} className={cls(4)} />
+      <path d="M 619 338 L 860 338" fill="none" stroke={col(4)} strokeWidth={w(4)} className={cls(4)} />
+      <Packet step={4} path="M 629 264 L 860 264" />
+      <Packet step={4} path="M 619 338 L 860 338" />
 
       <rect x="860" y="73" width="82" height="24" rx="4" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
       <text x="901" y="89" fill="#065f46" fontSize="12" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">{bits.slice(0, 4).join('')}</text>
@@ -506,89 +589,118 @@ export function StatusFlagCanvas({ state, setState, microStep }) {
       <text x="901" y="144" fill="#065f46" fontSize="12" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">{bits.slice(4, 8).join('')}</text>
       <text x="952" y="144" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">Lo_Nib ({fl.hexLsb})</text>
 
-      <CvLed x={820} y={265} on={fl.z === 1} />
-      <CvPinOut x={860} y={265} label="Zero_Z" val={fl.z} />
+      <CvLed x={820} y={264} on={fl.z === 1} />
+      <CvPinOut x={860} y={264} label="Zero_Z" val={fl.z} />
 
-      <CvLed x={820} y={325} on={fl.p === 1} />
-      <CvPinOut x={860} y={325} label="Parity_P" val={fl.p} />
+      <CvLed x={820} y={338} on={fl.p === 1} />
+      <CvPinOut x={860} y={338} label="Parity_P" val={fl.p} />
 
-      <CvLed x={820} y={380} on={fl.n === 1} />
-      <CvPinOut x={860} y={380} label="Sign_N (Q7)" val={fl.n} />
+      <CvLed x={820} y={404} on={fl.n === 1} />
+      <CvPinOut x={860} y={404} label="Sign_N (Q7)" val={fl.n} />
     </CanvasShell>
   );
 }
 
-/* ==================== 5. ClockAndModeUnit ==================== */
+/* ==================== 5. ClockAndModeUnit (Real AND, OR, NOT & 4 Decoder AND Gates!) ==================== */
 export function ClockAndModeCanvas({ state, setState, microStep }) {
   const { clkStep, autoEn, autoClk, s } = state;
+  const s1 = (s >> 1) & 1;
+  const s0 = s & 1;
+  const notS1 = s1 ^ 1;
+  const notS0 = s0 ^ 1;
   const gatedAuto = autoEn & autoClk;
   const clkOut = gatedAuto || clkStep ? 1 : 0;
-  const sBits = [(s >> 1) & 1, s & 1];
+  const sBits = [s1, s0];
   const { col, w, cls, Packet } = useStepWire(microStep);
-  const modeLabels = ['M_Hold (00)', 'M_ShR (01)', 'M_ShL (10)', 'M_Load (11)'];
+
+  const decoderRows = [
+    { lbl: 'M_Hold (00)', y: 262, eq: '~S1·~S0', active: s === 0, railTop: 325, railBot: 432, valTop: notS1, valBot: notS0 },
+    { lbl: 'M_ShR (01)', y: 314, eq: '~S1·S0', active: s === 1, railTop: 325, railBot: 362, valTop: notS1, valBot: s0 },
+    { lbl: 'M_ShL (10)', y: 366, eq: 'S1·~S0', active: s === 2, railTop: 248, railBot: 432, valTop: s1, valBot: notS0 },
+    { lbl: 'M_Load (11)', y: 418, eq: 'S1·S0', active: s === 3, railTop: 248, railBot: 362, valTop: s1, valBot: s0 },
+  ];
 
   return (
-    <CanvasShell title="Subcircuit 5: ClockAndModeUnit (Gated Clock + 2-to-4 Mode Decoder)" microStep={microStep}>
-      <text x="560" y="26" fill="#334155" fontSize="13" fontWeight="700" textAnchor="middle">
-        ClockAndModeUnit: Safely Combines Manual CLK_Step &amp; Auto_CLK, and Decodes Mode S[1:0]
+    <CanvasShell title="Subcircuit 5: ClockAndModeUnit (Clock AND/OR Gates + 2 NOT & 4 AND Decoder Gates)" microStep={microStep} height={465}>
+      <text x="560" y="24" fill="#334155" fontSize="13" fontWeight="700" textAnchor="middle">
+        ClockAndModeUnit: Clock Gating (AND + OR Gates) &amp; 2-to-4 Mode Decoder (2 NOTs + 4 AND Gates)
       </text>
 
-      <CvPinIn x={140} y={85} label="CLK_Step" val={clkStep} onClick={() => setState((st) => ({ ...st, clkStep: st.clkStep ^ 1 }))} />
-      <CvPinIn x={140} y={135} label="Auto_EN" val={autoEn} onClick={() => setState((st) => ({ ...st, autoEn: st.autoEn ^ 1 }))} />
-      <CvPinIn x={140} y={175} label="Auto_CLK" val={autoClk} onClick={() => setState((st) => ({ ...st, autoClk: st.autoClk ^ 1 }))} />
+      {/* Clock Inputs */}
+      <CvPinIn x={135} y={66} label="CLK_Step" val={clkStep} onClick={() => setState((st) => ({ ...st, clkStep: st.clkStep ^ 1 }))} />
+      <CvPinIn x={135} y={108} label="Auto_EN" val={autoEn} onClick={() => setState((st) => ({ ...st, autoEn: st.autoEn ^ 1 }))} />
+      <CvPinIn x={135} y={144} label="Auto_CLK" val={autoClk} onClick={() => setState((st) => ({ ...st, autoClk: st.autoClk ^ 1 }))} />
 
-      <text x="130" y="294" fill="#0f172a" fontSize="11.5" fontWeight="700" textAnchor="end" fontFamily="JetBrains Mono">S[1:0]</text>
-      <rect x="140" y="278" width="42" height="24" rx="4" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+      {/* Top Clock Gating: Real AND Gate + Real OR Gate */}
+      <path d="M 157 108 L 355 108" fill="none" stroke={col(1)} strokeWidth={w(1)} className={cls(1)} />
+      <path d="M 157 144 L 355 144" fill="none" stroke={col(1)} strokeWidth={w(1)} className={cls(1)} />
+      <Packet step={1} path="M 157 108 L 355 108" />
+      <Packet step={1} path="M 157 144 L 355 144" />
+
+      <GateAnd x={355} y={126} w={56} h={46} active={microStep === 2 || gatedAuto === 1} label="AND" sub={`=${gatedAuto}`} />
+
+      <path d="M 157 66 L 545 66 L 545 92 L 584 92" fill="none" stroke={col(2)} strokeWidth={w(2)} className={cls(2)} />
+      <path d="M 411 126 L 545 126 L 545 114 L 584 114" fill="none" stroke={col(2)} strokeWidth={w(2)} className={cls(2)} />
+      <Packet step={2} path="M 157 66 L 545 66 L 545 92 L 584 92" />
+      <Packet step={2} path="M 411 126 L 545 126 L 545 114 L 584 114" />
+
+      <GateOr x={578} y={103} w={66} h={48} active={microStep === 2 || clkOut === 1} label="OR" />
+      <path d="M 644 103 L 865 103" fill="none" stroke={col(4)} strokeWidth={w(4)} className={cls(4)} />
+      <Packet step={4} path="M 644 103 L 865 103" />
+      <CvPinOut x={865} y={103} label="CLK_Out" val={clkOut} />
+
+      {/* Divider line */}
+      <line x1="40" y1="172" x2="1080" y2="172" stroke="#d1fae5" strokeWidth="1.5" strokeDasharray="6 4" />
+
+      {/* Bottom Half: S[1:0] -> Splitter -> 2 NOT Gates -> 4 Vertical Rails -> 4 AND Gates */}
+      <text x="125" y="218" fill="#0f172a" fontSize="11.5" fontWeight="700" textAnchor="end" fontFamily="JetBrains Mono">S[1:0]</text>
+      <rect x="135" y="202" width="42" height="24" rx="4" fill="#ffffff" stroke="#059669" strokeWidth="2" />
       {sBits.map((b, i) => (
         <g key={i} onClick={() => setState((st) => ({ ...st, s: st.s ^ (1 << (1 - i)) }))} style={{ cursor: 'pointer' }}>
-          <rect x={141 + i * 20} y="279" width="19" height="22" rx="2" fill={b ? '#d1fae5' : '#ffffff'} />
-          <text x={150 + i * 20} y="294" fill={b ? '#065f46' : '#0f172a'} fontSize="12" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">{b}</text>
+          <rect x={136 + i * 20} y="203" width="19" height="22" rx="2" fill={b ? '#d1fae5' : '#ffffff'} />
+          <text x={145 + i * 20} y="218" fill={b ? '#065f46' : '#0f172a'} fontSize="12" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">{b}</text>
         </g>
       ))}
 
-      <path d="M 162 135 L 350 135" fill="none" stroke={col(1)} strokeWidth={w(1)} className={cls(1)} />
-      <path d="M 162 175 L 350 175" fill="none" stroke={col(1)} strokeWidth={w(1)} className={cls(1)} />
-      <Packet step={1} path="M 162 135 L 350 135" />
-      <Packet step={1} path="M 162 175 L 350 175" />
+      {/* Splitter 0:1 */}
+      <path d="M 177 214 L 210 214" fill="none" stroke={col(1)} strokeWidth={w(1)} className={cls(1)} />
+      <polygon points="210,192 232,184 232,244 210,236" fill="#f8fafc" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="221" y="218" fill="#0f172a" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">0:1</text>
 
-      <rect x="350" y="122" width="90" height="66" rx="10" fill={microStep === 2 ? '#ecfdf5' : '#ffffff'} stroke={gatedAuto ? '#059669' : '#0f172a'} strokeWidth="2" />
-      <text x="395" y="152" fill="#065f46" fontSize="11.5" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">AND</text>
-      <text x="395" y="168" fill="#64748b" fontSize="9.5" textAnchor="middle" fontFamily="JetBrains Mono">Out={gatedAuto}</text>
+      {/* S1 rail (x=248) + NOT #1 (y=198) -> ~S1 rail (x=325) */}
+      <path d="M 232 198 L 270 198" fill="none" stroke={col(1)} strokeWidth={w(1)} className={cls(1)} />
+      <path d="M 248 198 L 248 430" fill="none" stroke={s1 ? '#059669' : '#94a3b8'} strokeWidth={s1 ? 2.2 : 1.5} />
+      <GateNot x={270} y={198} active={microStep === 3 || notS1 === 1} label={`~S1=${notS1}`} />
+      <path d="M 308 198 L 325 198 L 325 430" fill="none" stroke={notS1 ? '#059669' : '#94a3b8'} strokeWidth={notS1 ? 2.2 : 1.5} />
+      <text x="248" y="446" fill="#475569" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">S1</text>
+      <text x="325" y="446" fill="#475569" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">~S1</text>
 
-      <path d="M 162 85 L 540 85 L 540 120 L 570 120" fill="none" stroke={col(2)} strokeWidth={w(2)} className={cls(2)} />
-      <path d="M 440 155 L 570 155" fill="none" stroke={col(2)} strokeWidth={w(2)} className={cls(2)} />
-      <Packet step={2} path="M 162 85 L 540 85 L 540 120 L 570 120" />
-      <Packet step={2} path="M 440 155 L 570 155" />
+      {/* S0 rail (x=362) + NOT #2 (y=230) -> ~S0 rail (x=432) */}
+      <path d="M 232 230 L 380 230" fill="none" stroke={col(1)} strokeWidth={w(1)} className={cls(1)} />
+      <path d="M 362 230 L 362 430" fill="none" stroke={s0 ? '#059669' : '#94a3b8'} strokeWidth={s0 ? 2.2 : 1.5} />
+      <GateNot x={380} y={230} active={microStep === 3 || notS0 === 1} label={`~S0=${notS0}`} />
+      <path d="M 418 230 L 432 230 L 432 430" fill="none" stroke={notS0 ? '#059669' : '#94a3b8'} strokeWidth={notS0 ? 2.2 : 1.5} />
+      <text x="362" y="446" fill="#475569" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">S0</text>
+      <text x="432" y="446" fill="#475569" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">~S0</text>
 
-      <rect x="570" y="105" width="95" height="66" rx="10" fill={microStep === 2 ? '#ecfdf5' : '#ffffff'} stroke={clkOut ? '#059669' : '#0f172a'} strokeWidth="2" />
-      <text x="617" y="136" fill="#065f46" fontSize="11.5" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">OR Gate</text>
-      <text x="617" y="152" fill="#059669" fontSize="9.5" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">CLK_Out={clkOut}</text>
+      {/* 4 Decoder AND Gates wired directly to rails -> LEDs & Pins */}
+      {decoderRows.map((row) => (
+        <g key={row.lbl}>
+          {/* Rail taps into top & bottom pins of AND gate */}
+          <path d={`M ${row.railTop} ${row.y - 9} L 560 ${row.y - 9}`} fill="none" stroke={row.valTop ? '#059669' : '#cbd5e1'} strokeWidth={row.active && microStep === 3 ? 3 : 1.6} className={row.active && microStep === 3 ? 'wire-flow' : ''} />
+          <path d={`M ${row.railBot} ${row.y + 9} L 560 ${row.y + 9}`} fill="none" stroke={row.valBot ? '#059669' : '#cbd5e1'} strokeWidth={row.active && microStep === 3 ? 3 : 1.6} className={row.active && microStep === 3 ? 'wire-flow' : ''} />
+          <Packet step={3} path={`M ${row.railTop} ${row.y - 9} L 560 ${row.y - 9}`} cond={row.active} />
 
-      <path d="M 665 138 L 870 138" fill="none" stroke={col(4)} strokeWidth={w(4)} className={cls(4)} />
-      <Packet step={4} path="M 665 138 L 870 138" />
-      <CvPinOut x={870} y={138} label="CLK_Out" val={clkOut} />
+          {/* Real AND Gate */}
+          <GateAnd x={560} y={row.y} w={56} h={34} active={row.active && (microStep >= 3 || microStep === 0)} label={row.eq} />
 
-      <path d="M 182 290 L 380 290" fill="none" stroke={col(3)} strokeWidth={w(3)} className={cls(3)} />
-      <Packet step={3} path="M 182 290 L 380 290" />
-      <rect x="380" y="230" width="230" height="150" rx="12" fill={microStep === 3 ? '#ecfdf5' : '#ffffff'} stroke={microStep === 3 ? '#059669' : '#0f172a'} strokeWidth="2" />
-      <text x="495" y="256" fill="#065f46" fontSize="11.5" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">2-to-4 Mode Decoder</text>
-      <text x="495" y="274" fill="#64748b" fontSize="9.5" textAnchor="middle" fontFamily="JetBrains Mono">(2 NOTs + 4 AND Gates)</text>
-      <text x="495" y="315" fill="#059669" fontSize="12" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
-        Active: {modeLabels[s]}
-      </text>
-
-      {modeLabels.map((lbl, idx) => {
-        const y = 235 + idx * 44;
-        const on = s === idx;
-        return (
-          <g key={lbl}>
-            <path d={`M 610 ${y} L 870 ${y}`} fill="none" stroke={col(4, on)} strokeWidth={w(4, on)} className={cls(4, on)} />
-            <Packet step={4} path={`M 610 ${y} L 870 ${y}`} cond={on} />
-            <CvLed x={832} y={y} on={on} />
-            <CvPinOut x={870} y={y} label={lbl} val={on ? 1 : 0} />
-          </g>
-        );
-      })}
+          {/* Output Wire -> LED & Pin */}
+          <path d={`M 616 ${row.y} L 865 ${row.y}`} fill="none" stroke={col(4, row.active)} strokeWidth={w(4, row.active)} className={cls(4, row.active)} />
+          <Packet step={4} path={`M 616 ${row.y} L 865 ${row.y}`} cond={row.active} />
+          <CvLed x={828} y={row.y} on={row.active} />
+          <CvPinOut x={865} y={row.y} label={row.lbl} val={row.active ? 1 : 0} />
+        </g>
+      ))}
     </CanvasShell>
   );
 }
