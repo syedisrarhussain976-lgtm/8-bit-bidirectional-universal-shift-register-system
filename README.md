@@ -12,11 +12,11 @@ Interactive **Green & White 3D Hardware Demonstration Website** for our Computer
 - **8/8 Verified Test Scenarios:** One-click presets (`TC-1` Parallel Load `0xA5` through `TC-8` Johnson Twisted Ring).
 - **6 CircuitVerse Scopes + Live Canvas Embed:** Interactive explorer with live schematic captures (`Main.png`, `Slice.png`, `Cell.png`, `Feedback.png`, `Flags.png`, `Clock.png`).
 
-## Learning Group Team
-| Member | Reg No | Module Ownership |
-| :--- | :--- | :--- |
-| Syed Israr Hussain *(Lead)* | 252U1R1235 | `8-Bit USR System` (Top-Level Bus & Integration) |
-| Sylada Sai Manikanta Bharat | 252U1R1236 | `UsrBitCell` (4:1 MUX + D Flip-Flop) |
-| Yerram Srijani | 252U1R1232 | `Usr4BitSlice` (IC 74LS194 Nibble Cascade) |
-| Sure Abhiram | 252U1R1234 | `ShiftFeedbackUnit` (External / Circular / ASR / Johnson) |
-| Ashish | 252U1R1233 | `ClockAndModeUnit` & `StatusFlagUnit` |
+## Learning Group Team (Equal 20% Contributions)
+| Member | Reg No | Share | Equal Hardware & Viva Ownership |
+| :--- | :--- | :--- | :--- |
+| Syed Israr Hussain | 252U1R1235 | 20% | `8-Bit USR System` (Bus Integration, Splitters & Testbench) |
+| Sylada Sai Manikanta Bharat | 252U1R1236 | 20% | `UsrBitCell` (4:1 MUX + D Flip-Flop & Hold Checks) |
+| Yerram Srijani | 252U1R1232 | 20% | `Usr4BitSlice` (IC 74LS194 Nibble Cascade & Bridge) |
+| Sure Abhiram | 252U1R1234 | 20% | `ShiftFeedbackUnit` (External / Circular / ASR / Johnson) |
+| Ashish | 252U1R1233 | 20% | `ClockAndModeUnit` & `StatusFlagUnit` |

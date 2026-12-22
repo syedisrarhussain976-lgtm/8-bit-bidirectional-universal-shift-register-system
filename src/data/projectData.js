@@ -78,8 +78,8 @@ export const MODULES = [
   {
     id: 'main',
     tab: '8-Bit USR System',
-    owner: 'Syed Israr Hussain (252U1R1235)',
-    role: 'Lead — Top-Level Integration',
+    owner: 'Collaborative LG Team (All 5 Members)',
+    role: 'Shared Top-Level System Integration',
     img: 'screenshots/Main.png',
     purpose: 'Integrates dual 74LS194-style 4-bit slices, [4,4] splitters, feedback/clock/flag units, HexDisplays, and diagnostic LEDs.',
     signals: ['D[7:0]', 'S[1:0]', 'F[1:0]', 'Ext_SR', 'Ext_SL', 'CLR', 'CLK_Step', 'HEX:MSB/LSB'],
@@ -138,9 +138,9 @@ export const MODULES = [
 ];
 
 export const LG_MEMBERS = [
-  { name: 'Syed Israr Hussain', reg: '252U1R1235', lead: true, module: '8-Bit USR System', focus: 'Top-Level Bus Architecture & Live Demo' },
-  { name: 'Sylada Sai Manikanta Bharat', reg: '252U1R1236', lead: false, module: 'UsrBitCell', focus: '4:1 MUX + D Flip-Flop & Hold Loop' },
-  { name: 'Yerram Srijani', reg: '252U1R1232', lead: false, module: 'Usr4BitSlice', focus: '74LS194 Nibble Cascade & SO_R/SO_L' },
-  { name: 'Sure Abhiram', reg: '252U1R1234', lead: false, module: 'ShiftFeedbackUnit', focus: 'Arithmetic Sign-Extend & Circular Rotate' },
-  { name: 'Ashish', reg: '252U1R1233', lead: false, module: 'ClockAndModeUnit & StatusFlagUnit', focus: 'Glitch-Free Clocking & Z/P/N Flags' },
+  { name: 'Syed Israr Hussain', reg: '252U1R1235', share: '20% Equal', module: '8-Bit USR & HexDisplay', focus: 'Top-level bus routing, [4,4] splitters & testbench verification' },
+  { name: 'Sylada Sai Manikanta Bharat', reg: '252U1R1236', share: '20% Equal', module: 'UsrBitCell Subsystem', focus: '4:1 Mode MUX, D Flip-Flop storage cell & Hold loop checks' },
+  { name: 'Yerram Srijani', reg: '252U1R1232', share: '20% Equal', module: 'Usr4BitSlice Core', focus: 'IC 74LS194 4-bit cascading & SO_R/SO_L bridge validation' },
+  { name: 'Sure Abhiram', reg: '252U1R1234', share: '20% Equal', module: 'ShiftFeedbackUnit', focus: 'External, Circular Rotate, Arithmetic ASR & Johnson feedback' },
+  { name: 'Ashish', reg: '252U1R1233', share: '20% Equal', module: 'Clock & Status Units', focus: 'Gated clock stepping, mode LEDs & Zero/Parity/Sign flags' },
 ];

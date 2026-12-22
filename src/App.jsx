@@ -134,7 +134,7 @@ export default function App() {
               <ul className="space-y-2 text-xs text-slate-700">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Author Account:</strong> Syed Israr Hussain (Reg No: 252U1R1235) — Public Access</span>
+                  <span><strong>Team Submission:</strong> Equal 5-Member Learning Group Collaboration — Public CircuitVerse Build</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
@@ -153,28 +153,29 @@ export default function App() {
         </div>
       </section>
 
-      {/* 5-Member LG Ownership */}
+      {/* 5-Member Equal LG Ownership */}
       <section id="team" className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
-          <span className="pill-emerald"><Users size={13} /> Learning Group Contributions</span>
+          <span className="pill-emerald"><Users size={13} /> Equal Learning Group Contributions (20% Each)</span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-            5-Member Hardware Team &amp; Viva Ownership
+            5-Member Collaborative Hardware Team &amp; Shared Ownership
           </h2>
+          <p className="text-sm text-slate-600 mt-1">
+            Designed, verified, documented, and presented collaboratively with equal 20% hardware &amp; viva contribution from every member.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {LG_MEMBERS.map((m) => (
-            <div key={m.reg} className={`card-3d p-4 flex flex-col justify-between ${m.lead ? 'border-emerald-500 ring-1 ring-emerald-400' : ''}`}>
+            <div key={m.reg} className="card-3d p-4 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="mono text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">
                     {m.reg}
                   </span>
-                  {m.lead && (
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white">
-                      Lead
-                    </span>
-                  )}
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    {m.share}
+                  </span>
                 </div>
                 <h3 className="font-extrabold text-sm text-slate-900 mt-3">{m.name}</h3>
                 <div className="mono text-xs font-bold text-emerald-700 mt-1">{m.module}</div>
