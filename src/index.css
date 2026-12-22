@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #f7fcf9;
+  --bg-surface: #ffffff;
+  --bg-mint-soft: #ecfdf5;
+  --bg-mint-tint: #d1fae5;
+  --border-soft: #bbf7d0;
+  --border-emerald: #10b981;
+  --emerald: #059669;
+  --emerald-bright: #10b981;
+  --emerald-deep: #064e3b;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --shadow-3d: 0 20px 45px -16px rgba(5, 150, 105, 0.16), 0 4px 12px rgba(6, 78, 59, 0.06);
+  --shadow-card: 0 12px 30px -10px rgba(5, 150, 105, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.12) 0%, transparent 40%),
+    linear-gradient(to right, rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  min-height: 100vh;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* 3D Elevated White & Green Cards */
+.card-3d {
+  background: linear-gradient(180deg, #ffffff 0%, #f9fefb 100%);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.25s ease;
+  transform-style: preserve-3d;
+}
+
+.card-3d:hover {
+  transform: translateY(-4px) rotateX(1.5deg);
+  border-color: var(--border-emerald);
+  box-shadow: var(--shadow-3d);
+}
+
+.pill-emerald {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 1px solid #6ee7b7;
+  color: var(--emerald-deep);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -4px rgba(5, 150, 105, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -4px rgba(5, 150, 105, 0.55);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #a7f3d0;
+  background: #ffffff;
+  color: var(--emerald-deep);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-secondary:hover {
+  background: #ecfdf5;
+  border-color: var(--emerald-bright);
+  transform: translateY(-1px);
+}
+
+/* CSS 3D Bit Tile Flip & Pulse */
+.bit-stage-3d {
+  perspective: 900px;
+}
+
+.bit-cube-css {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+}
+
+.bit-cube-css.is-one {
+  background: linear-gradient(145deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border-color: #047857;
+  transform: translateY(-6px) rotateX(10deg);
+  box-shadow: 0 14px 24px -6px rgba(5, 150, 105, 0.48), 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.bit-cube-css.is-zero {
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  color: #334155;
+  border-color: #cbd5e1;
+  transform: translateY(0px) rotateX(0deg);
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.08);
+}
+
+@keyframes pulseRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+}
+
+.pulse-step {
+  animation: pulseRing 1.5s infinite;
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.wire-flow {
+  stroke-dasharray: 8 6;
+  animation: dashFlow 0.9s linear infinite;
+}
