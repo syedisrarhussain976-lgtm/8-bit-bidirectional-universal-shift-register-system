@@ -103,10 +103,11 @@ export function computeNextRegisterState({ q, d, s, f, extSR, extSL, clr }) {
  * Generate super clear, 5-year-old friendly step-by-step explanations
  * explaining WHAT goes WHERE, WHY the value moved, and HOW Binary turns into Hex & Lamps.
  */
-export function buildKidFriendlyStory({ q, d, s, f, extSR, extSL, clr, microStep }) {
-  const sim = computeNextRegisterState({ q, d, s, f, extSR, extSL, clr });
-  const shownQ = microStep >= 3 ? sim.nextQ : q;
-  const oldBits = getBits(q);
+export function buildKidFriendlyStory({ q, beforeQ = q, d, s, f, extSR, extSL, clr, microStep }) {
+  const cycleStartQ = microStep >= 3 ? beforeQ : q;
+  const sim = computeNextRegisterState({ q: cycleStartQ, d, s, f, extSR, extSL, clr });
+  const shownQ = q;
+  const oldBits = getBits(cycleStartQ);
   const dBits = getBits(d);
   const shownBits = getBits(shownQ);
   const flags = getFlags(shownQ);

@@ -6,8 +6,8 @@ import { buildKidFriendlyStory } from '../data/usrLogic';
  * Shared Zero-Knowledge "Explain Like I'm 5" Story Panel + "Where Each Box Gets Its Value"
  * + "How Binary Converts to Hex (8, 4, 2, 1)" displayed in BOTH 2D and 3D modes!
  */
-export default function StoryExplainer({ q, d, s, f, extSR, extSL, clr, microStep }) {
-  const story = buildKidFriendlyStory({ q, d, s, f, extSR, extSL, clr, microStep });
+export default function StoryExplainer({ q, beforeQ, d, s, f, extSR, extSL, clr, microStep }) {
+  const story = buildKidFriendlyStory({ q, beforeQ, d, s, f, extSR, extSL, clr, microStep });
 
   return (
     <div className="rounded-2xl border-2 border-emerald-300 bg-white shadow-sm overflow-hidden">

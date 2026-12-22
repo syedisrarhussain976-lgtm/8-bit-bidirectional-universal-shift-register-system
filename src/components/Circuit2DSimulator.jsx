@@ -6,11 +6,12 @@ const KID_MODES = ['Freeze! (Hold)', 'Pass Right →', '← Pass Left', 'Copy D!
 const KID_FB = ['Outside Pin', 'Merry-Go-Round', 'Sign Copycat', 'Magic Mirror'];
 const WEIGHTS = [8, 4, 2, 1, 8, 4, 2, 1];
 
-export default function Circuit2DSimulator({ q, d, s, f, extSR, extSL, clr, microStep }) {
+export default function Circuit2DSimulator({ q, beforeQ = q, d, s, f, extSR, extSL, clr, microStep }) {
+  const cycleBaseQ = microStep >= 3 ? beforeQ : q;
   const curBits = getBits(q);
   const dBits = getBits(d);
-  const sim = computeNextRegisterState({ q, d, s, f, extSR, extSL, clr });
-  const shownQ = microStep >= 3 ? sim.nextQ : q;
+  const sim = computeNextRegisterState({ q: cycleBaseQ, d, s, f, extSR, extSL, clr });
+  const shownQ = q;
   const shownBits = getBits(shownQ);
   const flags = getFlags(shownQ);
   const activeMode = MODES[s];

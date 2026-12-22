@@ -9,10 +9,10 @@ const STEPS = [
   { id: 4, title: '4. Add Weights & Check Lamps', sub: '8,4,2,1 turns boxes into Hex & Z/P/N' },
 ];
 
-export default function MicroStepPipeline({ q, d, s, f, extSR, extSL, clr, microStep, onSelectStep }) {
+export default function MicroStepPipeline({ q, beforeQ = q, d, s, f, extSR, extSL, clr, microStep, onSelectStep }) {
   const curBits = getBits(q);
-  const sim = computeNextRegisterState({ q, d, s, f, extSR, extSL, clr });
-  const displayQ = microStep >= 3 ? sim.nextQ : q;
+  const sim = computeNextRegisterState({ q: microStep >= 3 ? beforeQ : q, d, s, f, extSR, extSL, clr });
+  const displayQ = q;
   const flags = getFlags(displayQ);
   const activeMode = MODES[s];
   const activeFb = FEEDBACK_TYPES[f];

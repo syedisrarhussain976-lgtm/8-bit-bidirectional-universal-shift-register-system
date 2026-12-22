@@ -17,6 +17,7 @@ const KID_MODE_DESC = [
 export default function SimulatorStudio() {
   const [viewMode, setViewMode] = useState('2d'); // Default: '2d', Optional: '3d'
   const [q, setQ] = useState(0xA5);
+  const [beforeQ, setBeforeQ] = useState(0xA5);
   const [d, setD] = useState(0xA5);
   const [s, setS] = useState(1);
   const [f, setF] = useState(1);
@@ -35,12 +36,14 @@ export default function SimulatorStudio() {
 
   const commitTransition = () => {
     const res = computeNextRegisterState({ q, d, s, f, extSR, extSL, clr });
+    setBeforeQ(q);
     setQ(res.nextQ);
     setCycleCount((c) => c + 1);
   };
 
   const triggerAnimatedPulse = () => {
     if (isStepping) return;
+    setBeforeQ(q);
     setIsStepping(true);
     setMicroStep(1);
   };
@@ -73,6 +76,7 @@ export default function SimulatorStudio() {
     setAutoClock(false);
     setIsStepping(false);
     if (microStep === 0) {
+      setBeforeQ(q);
       setMicroStep(1);
     } else if (microStep === 2) {
       commitTransition();
@@ -80,6 +84,7 @@ export default function SimulatorStudio() {
     } else if (microStep === 3) {
       setMicroStep(4);
     } else if (microStep >= 4) {
+      setBeforeQ(q);
       setMicroStep(0);
     } else {
       setMicroStep(microStep + 1);
@@ -89,6 +94,10 @@ export default function SimulatorStudio() {
   const prevManualMicroStep = () => {
     setAutoClock(false);
     setIsStepping(false);
+    if (microStep === 3) {
+      setQ(beforeQ);
+      setCycleCount((c) => Math.max(0, c - 1));
+    }
     setMicroStep((prev) => Math.max(0, prev - 1));
   };
 
@@ -97,6 +106,9 @@ export default function SimulatorStudio() {
     setIsStepping(false);
     if (targetStep >= 3 && microStep < 3) {
       commitTransition();
+    } else if (targetStep < 3 && microStep >= 3) {
+      setQ(beforeQ);
+      setCycleCount((c) => Math.max(0, c - 1));
     }
     setMicroStep(targetStep);
   };
@@ -104,6 +116,7 @@ export default function SimulatorStudio() {
   const loadTestCase = (tc) => {
     setAutoClock(false);
     setIsStepping(false);
+    setBeforeQ(tc.initQ);
     setQ(tc.initQ);
     setD(tc.d);
     setS(tc.s);
@@ -172,13 +185,14 @@ export default function SimulatorStudio() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-5">
           {viewMode === '2d' ? (
-            <Circuit2DSimulator q={q} d={d} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+            <Circuit2DSimulator q={q} beforeQ={beforeQ} d={d} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
           ) : (
             <Silicon3DBoard q={q} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
           )}
 
           <MicroStepPipeline
             q={q}
+            beforeQ={beforeQ}
             d={d}
             s={s}
             f={f}
@@ -190,7 +204,7 @@ export default function SimulatorStudio() {
           />
 
           {/* Explain Like I'm 5 Story Panel — Shown in BOTH 2D and 3D! */}
-          <StoryExplainer q={q} d={d} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+          <StoryExplainer q={q} beforeQ={beforeQ} d={d} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
         </div>
 
         {/* Right Beginner-Friendly Control Console */}
@@ -226,7 +240,7 @@ export default function SimulatorStudio() {
               </button>
               <button
                 type="button"
-                onClick={() => { setAutoClock(false); setIsStepping(false); setMicroStep(0); setQ(0xA5); setClr(0); }}
+                onClick={() => { setAutoClock(false); setIsStepping(false); setMicroStep(0); setBeforeQ(0xA5); setQ(0xA5); setClr(0); }}
                 className="btn-secondary text-xs py-2.5"
               >
                 <RotateCcw size={14} />
