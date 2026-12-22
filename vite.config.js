@@ -4,5 +4,5 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/8-bit-bidirectional-universal-shift-register-system/',
+  base: process.env.VERCEL ? '/' : '/8-bit-bidirectional-universal-shift-register-system/',
 })
