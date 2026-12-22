@@ -23,13 +23,15 @@ const SEGMENTS = {
 };
 
 function SevenSeg({ x, y, hexChar, title, sub }) {
+  const nx = Number(x);
+  const ny = Number(y);
   const seg = SEGMENTS[hexChar] || SEGMENTS['0'];
   const onCol = '#10b981';
   const offCol = '#e2e8f0';
   return (
     <g>
-      <rect x={x} y={y} width="56" height="86" rx="6" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-      <g transform={`translate(${x + 11}, ${y + 12})`}>
+      <rect x={nx} y={ny} width="56" height="86" rx="6" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+      <g transform={`translate(${nx + 11}, ${ny + 12})`}>
         {/* a */}
         <rect x="4" y="0" width="26" height="5" rx="2.5" fill={seg[0] ? onCol : offCol} />
         {/* b */}
@@ -45,10 +47,10 @@ function SevenSeg({ x, y, hexChar, title, sub }) {
         {/* g */}
         <rect x="4" y="27" width="26" height="5" rx="2.5" fill={seg[6] ? onCol : offCol} />
       </g>
-      <text x={x + 28} y={y + 101} fill="#0f172a" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">
+      <text x={nx + 28} y={ny + 101} fill="#0f172a" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">
         {title}
       </text>
-      <text x={x + 28} y={y + 114} fill="#059669" fontSize="10" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
+      <text x={nx + 28} y={ny + 114} fill="#059669" fontSize="10" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
         {sub}
       </text>
     </g>
@@ -56,24 +58,24 @@ function SevenSeg({ x, y, hexChar, title, sub }) {
 }
 
 function LedBulb({ x, y, on, label, val }) {
+  const nx = Number(x);
+  const ny = Number(y);
   return (
     <g>
-      {/* Glowing green LED dome */}
       <circle
-        cx={x}
-        cy={y}
+        cx={nx}
+        cy={ny}
         r="11"
         fill={on ? '#10b981' : '#e2e8f0'}
         stroke={on ? '#047857' : '#94a3b8'}
         strokeWidth="2"
       />
-      {on && <circle cx={x} cy={y} r="16" fill="#10b981" opacity="0.2" />}
-      {/* Blue/Green CircuitVerse Output Pin Box */}
-      <rect x={x + 34} y={y - 10} width="20" height="20" rx="3" fill="#ffffff" stroke={on ? '#059669' : '#2563eb'} strokeWidth="2" />
-      <text x={x + 44} y={y + 4} fill={on ? '#059669' : '#1e40af'} fontSize="11.5" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
+      {on && <circle cx={nx} cy={ny} r="16" fill="#10b981" opacity="0.2" />}
+      <rect x={nx + 34} y={ny - 10} width="20" height="20" rx="3" fill="#ffffff" stroke={on ? '#059669' : '#2563eb'} strokeWidth="2" />
+      <text x={nx + 44} y={ny + 4} fill={on ? '#059669' : '#1e40af'} fontSize="11.5" fontWeight="800" textAnchor="middle" fontFamily="JetBrains Mono">
         {val}
       </text>
-      <text x={x + 62} y={y + 4} fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="Inter, sans-serif">
+      <text x={nx + 62} y={ny + 4} fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="Inter, sans-serif">
         {label}
       </text>
     </g>
@@ -531,13 +533,13 @@ export default function Circuit2DSimulator({
           </g>
 
           {/* Dual 7-Segment Displays */}
-          <SevenSeg x="944" y="128" hexChar={flags.hexMsb} title="MSB [7:4]" sub={`Sum=${flags.upperNibble}`} />
-          <SevenSeg x="1016" y="128" hexChar={flags.hexLsb} title="LSB [3:0]" sub={`Sum=${flags.lowerNibble}`} />
+          <SevenSeg x={944} y={128} hexChar={flags.hexMsb} title="MSB [7:4]" sub={`Sum=${flags.upperNibble}`} />
+          <SevenSeg x={1016} y={128} hexChar={flags.hexLsb} title="LSB [3:0]" sub={`Sum=${flags.lowerNibble}`} />
 
           {/* Zero, Parity, Sign LED Bulbs */}
-          <LedBulb x="972" y="312" on={flags.z === 1} label="Zero (Z)" val={flags.z} />
-          <LedBulb x="972" y="364" on={flags.p === 1} label="Parity (P)" val={flags.p} />
-          <LedBulb x="972" y="416" on={flags.n === 1} label="Sign (N)" val={flags.n} />
+          <LedBulb x={972} y={312} on={flags.z === 1} label="Zero (Z)" val={flags.z} />
+          <LedBulb x={972} y={364} on={flags.p === 1} label="Parity (P)" val={flags.p} />
+          <LedBulb x={972} y={416} on={flags.n === 1} label="Sign (N)" val={flags.n} />
         </svg>
       </div>
     </div>
