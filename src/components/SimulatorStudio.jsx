@@ -1,15 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, Pause, SkipForward, Zap, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Play, Pause, SkipForward, SkipBack, Zap, RotateCcw, CheckCircle2, Layers, Box } from 'lucide-react';
+import Circuit2DSimulator from './Circuit2DSimulator';
 import Silicon3DBoard from './Silicon3DBoard';
 import MicroStepPipeline from './MicroStepPipeline';
 import { MODES, FEEDBACK_TYPES, TEST_CASES } from '../data/projectData';
 import { computeNextRegisterState, getBits } from '../data/usrLogic';
 
 export default function SimulatorStudio() {
+  const [viewMode, setViewMode] = useState('2d'); // Default: '2d', Optional: '3d'
   const [q, setQ] = useState(0xA5);
   const [d, setD] = useState(0xA5);
-  const [s, setS] = useState(1); // default Shift Right so animation is visually clear
-  const [f, setF] = useState(1); // Circular Rotate
+  const [s, setS] = useState(1);
+  const [f, setF] = useState(1);
   const [extSR, setExtSR] = useState(0);
   const [extSL, setExtSL] = useState(1);
   const [clr, setClr] = useState(0);
@@ -17,7 +19,7 @@ export default function SimulatorStudio() {
   const [microStep, setMicroStep] = useState(0); // 0=idle, 1..4=micro-step
   const [isStepping, setIsStepping] = useState(false);
   const [autoClock, setAutoClock] = useState(false);
-  const [speedMs, setSpeedMs] = useState(650);
+  const [speedMs, setSpeedMs] = useState(700);
   const [activeTestId, setActiveTestId] = useState(null);
   const [cycleCount, setCycleCount] = useState(0);
 
@@ -29,7 +31,6 @@ export default function SimulatorStudio() {
     setCycleCount((c) => c + 1);
   };
 
-  // Run sequential 4-step visual animation -> latch state at step 3
   const triggerAnimatedPulse = () => {
     if (isStepping) return;
     setIsStepping(true);
@@ -77,6 +78,21 @@ export default function SimulatorStudio() {
     }
   };
 
+  const prevManualMicroStep = () => {
+    setAutoClock(false);
+    setIsStepping(false);
+    setMicroStep((prev) => Math.max(0, prev - 1));
+  };
+
+  const selectStepDirectly = (targetStep) => {
+    setAutoClock(false);
+    setIsStepping(false);
+    if (targetStep >= 3 && microStep < 3) {
+      commitTransition();
+    }
+    setMicroStep(targetStep);
+  };
+
   const loadTestCase = (tc) => {
     setAutoClock(false);
     setIsStepping(false);
@@ -102,42 +118,87 @@ export default function SimulatorStudio() {
     <section id="simulator" className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="pill-emerald">Interactive 3D Hardware Engine</span>
+          <span className="pill-emerald">Interactive 2D Gate Simulation • Optional 3D Mode</span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-            Step-by-Step 8-Bit USR Simulator & 3D Bit Stage
+            Step-by-Step 8-Bit USR Circuit Simulator
           </h2>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Watch every signal propagate from <span className="mono font-semibold text-emerald-700">ClockAndModeUnit</span> &amp;{' '}
-            <span className="mono font-semibold text-emerald-700">ShiftFeedbackUnit</span> through dual cascaded{' '}
-            <span className="mono font-semibold text-emerald-700">74LS194</span> slices onto 3D bit cubes.
+            Trace every wire, 4:1 MUX input, D Flip-Flop latch, and <span className="mono font-semibold text-emerald-700">SO_R / SO_L</span> cascade step-by-step in 2D, or switch anytime to the optional 3D Silicon view.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl">
-          Clock Cycles Executed: <span className="text-emerald-600 text-sm">{cycleCount}</span>
+
+        {/* 2D Default / Optional 3D Toggle + Cycle Counter */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex p-1 rounded-xl bg-emerald-50 border border-emerald-200">
+            <button
+              type="button"
+              onClick={() => setViewMode('2d')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+                viewMode === '2d'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-emerald-900 hover:bg-emerald-100'
+              }`}
+            >
+              <Layers size={14} /> 2D Schematic Sim (Main)
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('3d')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+                viewMode === '3d'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-emerald-900 hover:bg-emerald-100'
+              }`}
+            >
+              <Box size={14} /> 3D Silicon View (Optional)
+            </button>
+          </div>
+          <div className="text-xs mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 rounded-xl">
+            Cycles: <span className="text-emerald-600 text-sm">{cycleCount}</span>
+          </div>
         </div>
       </div>
 
-      {/* Main 3D WebGL Canvas + Micro-Step Pipeline */}
+      {/* Main 2D (or Optional 3D) Canvas + Controls */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-5">
-          <Silicon3DBoard q={q} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
-          <MicroStepPipeline q={q} d={d} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+          {viewMode === '2d' ? (
+            <Circuit2DSimulator q={q} d={d} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+          ) : (
+            <Silicon3DBoard q={q} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+          )}
+
+          <MicroStepPipeline
+            q={q}
+            d={d}
+            s={s}
+            f={f}
+            extSR={extSR}
+            extSL={extSL}
+            clr={clr}
+            microStep={microStep}
+            onSelectStep={selectStepDirectly}
+          />
         </div>
 
         {/* Right Control Console */}
         <div className="xl:col-span-4 card-3d p-5 space-y-5">
           <div>
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-emerald-900">
-              1. Animation Playback Controls
+              1. Step-by-Step Playback
             </h3>
             <div className="grid grid-cols-2 gap-2.5 mt-3">
-              <button type="button" onClick={triggerAnimatedPulse} disabled={isStepping} className="btn-primary text-xs py-2.5 disabled:opacity-60">
+              <button type="button" onClick={triggerAnimatedPulse} disabled={isStepping} className="btn-primary text-xs py-2.5 col-span-2 disabled:opacity-60">
                 <Play size={15} />
-                Animate 1 Clock
+                Animate Full 4-Step Clock Cycle
+              </button>
+              <button type="button" onClick={prevManualMicroStep} className="btn-secondary text-xs py-2.5">
+                <SkipBack size={15} />
+                Prev Step
               </button>
               <button type="button" onClick={advanceManualMicroStep} className="btn-secondary text-xs py-2.5">
                 <SkipForward size={15} />
-                Next Micro-Step
+                Next Step
               </button>
               <button
                 type="button"
@@ -149,7 +210,7 @@ export default function SimulatorStudio() {
                 }`}
               >
                 {autoClock ? <Pause size={14} /> : <Zap size={14} />}
-                {autoClock ? 'Stop Auto CLK' : 'Auto Clock Loop'}
+                {autoClock ? 'Stop Auto' : 'Auto Clock'}
               </button>
               <button
                 type="button"
@@ -163,13 +224,13 @@ export default function SimulatorStudio() {
 
             <div className="mt-3">
               <div className="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                <span>Step Speed</span>
-                <span className="mono text-emerald-700">{speedMs} ms / micro-step</span>
+                <span>Animation Speed</span>
+                <span className="mono text-emerald-700">{speedMs} ms / step</span>
               </div>
               <input
                 type="range"
                 min="250"
-                max="1200"
+                max="1400"
                 step="50"
                 value={speedMs}
                 onChange={(e) => setSpeedMs(Number(e.target.value))}
@@ -207,7 +268,7 @@ export default function SimulatorStudio() {
           {/* Feedback Selector F[1:0] */}
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-2">
-              3. Shift Feedback F[1:0] (Own-Touch)
+              3. Shift Feedback F[1:0]
             </div>
             <div className="grid grid-cols-2 gap-2">
               {FEEDBACK_TYPES.map((fb) => (
@@ -251,7 +312,6 @@ export default function SimulatorStudio() {
                         ? 'bg-emerald-600 text-white border-emerald-700'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-300'
                     }`}
-                    title={`Toggle D${bitIndex}`}
                   >
                     <div>{bit}</div>
                     <div className="text-[9px] opacity-75">D{bitIndex}</div>

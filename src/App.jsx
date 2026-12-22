@@ -18,12 +18,12 @@ export default function App() {
             </div>
             <div>
               <div className="font-extrabold text-sm text-slate-900 leading-tight">8-Bit Universal Shift Register</div>
-              <div className="text-[11px] font-semibold text-emerald-700">COA Course Project • Interactive 3D Showcase</div>
+              <div className="text-[11px] font-semibold text-emerald-700">COA Course Project • Interactive 2D &amp; 3D Simulator</div>
             </div>
           </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-700">
-            <a href="#simulator" className="hover:text-emerald-700 no-underline text-slate-700">3D Simulator</a>
+            <a href="#simulator" className="hover:text-emerald-700 no-underline text-slate-700">2D Simulator</a>
             <a href="#tests" className="hover:text-emerald-700 no-underline text-slate-700">8 Test Cases</a>
             <a href="#modules" className="hover:text-emerald-700 no-underline text-slate-700">6 Modules</a>
             <a href="#circuitverse" className="hover:text-emerald-700 no-underline text-slate-700">Live CircuitVerse</a>
@@ -42,7 +42,7 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
               <span className="pill-emerald">
-                <Sparkles size={13} /> Green &amp; White 3D Hardware Visualizer
+                <Sparkles size={13} /> Green &amp; White 2D Schematic + Optional 3D Hardware View
               </span>
               <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
                 8-Bit Bidirectional <span className="text-emerald-600">Universal Shift Register</span> System
@@ -55,7 +55,7 @@ export default function App() {
 
               <div className="flex flex-wrap gap-3 pt-1">
                 <a href="#simulator" className="btn-primary">
-                  Launch 3D Step Simulator
+                  Launch 2D Step Simulator
                 </a>
                 <a href={`${baseUrl}COA_Project_8Bit_USR_System.cv`} download className="btn-secondary">
                   <Download size={16} /> Download .CV Circuit
