@@ -3,7 +3,8 @@
 Interactive **Green & White 3D Hardware Demonstration Website** for our Computer Organization and Architecture (COA) course project implemented in **CircuitVerse**.
 
 ## Live Links
-- **Live Interactive Website:** https://syedisrarhussain976-lgtm.github.io/8-bit-bidirectional-universal-shift-register-system/
+- **Live Interactive Website:** https://8-bit-bidirectional-universal-shift-register-system.vercel.app/
+- **GitHub Pages Mirror:** https://syedisrarhussain976-lgtm.github.io/8-bit-bidirectional-universal-shift-register-system/
 - **Public CircuitVerse Simulation:** https://circuitverse.org/users/491924/projects/8-bit-bidirectional-universal-shift-register-system
 
 ## Key Features
