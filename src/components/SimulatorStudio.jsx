@@ -3,8 +3,16 @@ import { Play, Pause, SkipForward, SkipBack, Zap, RotateCcw, CheckCircle2, Layer
 import Circuit2DSimulator from './Circuit2DSimulator';
 import Silicon3DBoard from './Silicon3DBoard';
 import MicroStepPipeline from './MicroStepPipeline';
+import StoryExplainer from './StoryExplainer';
 import { MODES, FEEDBACK_TYPES, TEST_CASES } from '../data/projectData';
 import { computeNextRegisterState, getBits } from '../data/usrLogic';
+
+const KID_MODE_DESC = [
+  'Freeze! Every box keeps its own number.',
+  'Pass Right! Each box gives its number to the right.',
+  'Pass Left! Each box gives its number to the left.',
+  'Copy! All 8 boxes copy your top D buttons.',
+];
 
 export default function SimulatorStudio() {
   const [viewMode, setViewMode] = useState('2d'); // Default: '2d', Optional: '3d'
@@ -19,7 +27,7 @@ export default function SimulatorStudio() {
   const [microStep, setMicroStep] = useState(0); // 0=idle, 1..4=micro-step
   const [isStepping, setIsStepping] = useState(false);
   const [autoClock, setAutoClock] = useState(false);
-  const [speedMs, setSpeedMs] = useState(700);
+  const [speedMs, setSpeedMs] = useState(850);
   const [activeTestId, setActiveTestId] = useState(null);
   const [cycleCount, setCycleCount] = useState(0);
 
@@ -118,12 +126,13 @@ export default function SimulatorStudio() {
     <section id="simulator" className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="pill-emerald">Interactive 2D Gate Simulation • Optional 3D Mode</span>
+          <span className="pill-emerald">Zero-Knowledge Interactive Lesson • 2D Main + Optional 3D</span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-            Step-by-Step 8-Bit USR Circuit Simulator
+            Learn How the 8-Bit Shift Register Works — Step by Step!
           </h2>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Trace every wire, 4:1 MUX input, D Flip-Flop latch, and <span className="mono font-semibold text-emerald-700">SO_R / SO_L</span> cascade step-by-step in 2D, or switch anytime to the optional 3D Silicon view.
+            Every box, wire, number move, and Binary-to-Hex conversion is explained in simple everyday words in{' '}
+            <strong className="text-emerald-700">both 2D and 3D</strong> — no prior computer knowledge needed.
           </p>
         </div>
 
@@ -159,7 +168,7 @@ export default function SimulatorStudio() {
         </div>
       </div>
 
-      {/* Main 2D (or Optional 3D) Canvas + Controls */}
+      {/* Main 2D (or Optional 3D) Canvas + Story Explainer + Controls */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-5">
           {viewMode === '2d' ? (
@@ -179,18 +188,21 @@ export default function SimulatorStudio() {
             microStep={microStep}
             onSelectStep={selectStepDirectly}
           />
+
+          {/* Explain Like I'm 5 Story Panel — Shown in BOTH 2D and 3D! */}
+          <StoryExplainer q={q} d={d} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
         </div>
 
-        {/* Right Control Console */}
+        {/* Right Beginner-Friendly Control Console */}
         <div className="xl:col-span-4 card-3d p-5 space-y-5">
           <div>
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-emerald-900">
-              1. Step-by-Step Playback
+              1. Watch the Story Step-by-Step
             </h3>
             <div className="grid grid-cols-2 gap-2.5 mt-3">
               <button type="button" onClick={triggerAnimatedPulse} disabled={isStepping} className="btn-primary text-xs py-2.5 col-span-2 disabled:opacity-60">
                 <Play size={15} />
-                Animate Full 4-Step Clock Cycle
+                Animate Full 4-Step Story
               </button>
               <button type="button" onClick={prevManualMicroStep} className="btn-secondary text-xs py-2.5">
                 <SkipBack size={15} />
@@ -210,7 +222,7 @@ export default function SimulatorStudio() {
                 }`}
               >
                 {autoClock ? <Pause size={14} /> : <Zap size={14} />}
-                {autoClock ? 'Stop Auto' : 'Auto Clock'}
+                {autoClock ? 'Stop Auto' : 'Keep Playing'}
               </button>
               <button
                 type="button"
@@ -224,14 +236,14 @@ export default function SimulatorStudio() {
 
             <div className="mt-3">
               <div className="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                <span>Animation Speed</span>
-                <span className="mono text-emerald-700">{speedMs} ms / step</span>
+                <span>How Fast? (Slower = Easier to Read!)</span>
+                <span className="mono text-emerald-700">{speedMs} ms</span>
               </div>
               <input
                 type="range"
-                min="250"
-                max="1400"
-                step="50"
+                min="300"
+                max="1800"
+                step="100"
                 value={speedMs}
                 onChange={(e) => setSpeedMs(Number(e.target.value))}
                 className="w-full accent-emerald-600 cursor-pointer"
@@ -241,13 +253,13 @@ export default function SimulatorStudio() {
 
           <hr className="border-emerald-100" />
 
-          {/* Mode Selector S[1:0] */}
+          {/* Plain-English Rule Selector S[1:0] */}
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-2">
-              2. Mode Select S[1:0]
+              2. What Should the 8 Boxes Do? (S[1:0])
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {MODES.map((m) => (
+              {MODES.map((m, idx) => (
                 <button
                   key={m.s}
                   type="button"
@@ -258,42 +270,47 @@ export default function SimulatorStudio() {
                       : 'bg-white text-slate-700 border-emerald-100 hover:border-emerald-300'
                   }`}
                 >
-                  <div className="font-bold mono">{m.code} • {m.key}</div>
-                  <div className={`text-[10px] ${s === m.s ? 'text-emerald-100' : 'text-slate-500'}`}>{m.name}</div>
+                  <div className="font-bold mono">{m.code} • {m.name}</div>
+                  <div className={`text-[10px] leading-tight mt-0.5 ${s === m.s ? 'text-emerald-100' : 'text-slate-500'}`}>
+                    {KID_MODE_DESC[idx]}
+                  </div>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Feedback Selector F[1:0] */}
+          {/* Plain-English Feedback Selector F[1:0] */}
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-2">
-              3. Shift Feedback F[1:0]
+              3. Who Fills the Empty End Seat? (F[1:0])
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {FEEDBACK_TYPES.map((fb) => (
-                <button
-                  key={fb.f}
-                  type="button"
-                  onClick={() => setF(fb.f)}
-                  className={`text-left p-2 rounded-xl border text-xs cursor-pointer transition ${
-                    f === fb.f
-                      ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500'
-                      : 'bg-white border-emerald-100 text-slate-700 hover:border-emerald-300'
-                  }`}
-                >
-                  <div className="font-bold mono text-[11px]">{fb.code}</div>
-                  <div className="text-[11px] font-semibold leading-tight mt-0.5">{fb.name.split(' (')[0]}</div>
-                </button>
-              ))}
+              {FEEDBACK_TYPES.map((fb, idx) => {
+                const kidNames = ['Outside Button', 'Merry-Go-Round', 'Sign Copycat (÷2)', 'Opposite Mirror'];
+                return (
+                  <button
+                    key={fb.f}
+                    type="button"
+                    onClick={() => setF(fb.f)}
+                    className={`text-left p-2 rounded-xl border text-xs cursor-pointer transition ${
+                      f === fb.f
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500'
+                        : 'bg-white border-emerald-100 text-slate-700 hover:border-emerald-300'
+                    }`}
+                  >
+                    <div className="font-bold mono text-[11px]">{fb.code} • {kidNames[idx]}</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">{fb.name.split(' (')[0]}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Parallel Input Switches D[7:0] */}
+          {/* Clickable 8 Toy Buttons D[7:0] */}
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-900">
-                4. Parallel Inputs D[7:0]
+                4. Your 8 Copy Buttons (Click to Flip!)
               </span>
               <span className="mono text-xs font-bold text-emerald-700">
                 0x{d.toString(16).toUpperCase().padStart(2, '0')}
@@ -321,10 +338,10 @@ export default function SimulatorStudio() {
             </div>
             <div className="flex flex-wrap gap-1.5 mt-2">
               {[
-                { lbl: '0xA5', val: 0xA5 },
+                { lbl: '0xA5 (10100101)', val: 0xA5 },
                 { lbl: '0xD6 (-42)', val: 0xD6 },
-                { lbl: '0xFF', val: 0xFF },
-                { lbl: '0x00', val: 0x00 },
+                { lbl: 'All 1s', val: 0xFF },
+                { lbl: 'All 0s', val: 0x00 },
               ].map((pre) => (
                 <button
                   key={pre.lbl}
@@ -338,12 +355,12 @@ export default function SimulatorStudio() {
             </div>
           </div>
 
-          {/* Serial + CLR Toggles */}
+          {/* Serial + Clear Broom */}
           <div className="grid grid-cols-3 gap-2">
             {[
-              { label: 'Ext_SR', val: extSR, toggle: () => setExtSR((v) => v ^ 1), danger: false },
-              { label: 'Ext_SL', val: extSL, toggle: () => setExtSL((v) => v ^ 1), danger: false },
-              { label: 'CLR Reset', val: clr, toggle: () => setClr((v) => v ^ 1), danger: true },
+              { label: 'Right Pin', val: extSR, toggle: () => setExtSR((v) => v ^ 1), danger: false },
+              { label: 'Left Pin', val: extSL, toggle: () => setExtSL((v) => v ^ 1), danger: false },
+              { label: 'Broom CLR', val: clr, toggle: () => setClr((v) => v ^ 1), danger: true },
             ].map((sw) => (
               <button
                 key={sw.label}
@@ -369,9 +386,9 @@ export default function SimulatorStudio() {
       <div id="tests" className="pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <span className="pill-emerald">8/8 Verified CircuitVerse Vectors</span>
+            <span className="pill-emerald">8 Try-It-Yourself Mini Lessons</span>
             <h3 className="text-xl font-extrabold text-slate-900 mt-1.5">
-              One-Click Animated Test Case Scenarios
+              Click Any Lesson Card to Watch It Play Automatically!
             </h3>
           </div>
         </div>
@@ -398,7 +415,7 @@ export default function SimulatorStudio() {
                 <div className="font-bold text-sm text-slate-900 mt-2">{tc.title}</div>
                 <p className="text-xs text-slate-600 mt-1 leading-relaxed">{tc.summary}</p>
                 <div className="mt-2.5 pt-2 border-t border-emerald-100 flex items-center justify-between text-[11px] mono font-bold text-emerald-800">
-                  <span>Out: 0x{tc.expectedQ.toString(16).toUpperCase().padStart(2, '0')}</span>
+                  <span>End: 0x{tc.expectedQ.toString(16).toUpperCase().padStart(2, '0')}</span>
                   <span>{tc.flags}</span>
                 </div>
               </button>
