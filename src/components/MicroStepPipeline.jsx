@@ -27,6 +27,11 @@ export default function MicroStepPipeline({ q, d, s, f, extSR, extSL, clr, micro
           return (
             <div
               key={st.id}
+              style={
+                isActive
+                  ? { backgroundColor: '#059669', color: '#ffffff', borderColor: '#047857' }
+                  : undefined
+              }
               className={`rounded-xl p-3 border transition-transform duration-150 ${
                 isActive
                   ? 'bg-emerald-600 text-white border-emerald-700 shadow-lg pulse-step scale-[1.02]'

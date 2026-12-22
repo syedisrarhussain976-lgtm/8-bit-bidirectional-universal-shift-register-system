@@ -138,11 +138,11 @@ export default function App() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Quick Viva Test:</strong> Set <span className="mono font-semibold">D=0xA5, S=11</span> and toggle <span className="mono font-semibold">CLK_Step</span> -> HEX shows <span className="mono font-semibold text-emerald-700">A 5</span></span>
+                  <span><strong>Quick Viva Test:</strong> Set <span className="mono font-semibold">D=0xA5, S=11</span> and toggle <span className="mono font-semibold">CLK_Step</span> &rarr; HEX shows <span className="mono font-semibold text-emerald-700">A 5</span></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Signed ASR Test:</strong> Load <span className="mono font-semibold">0xD6 (-42)</span>, set <span className="mono font-semibold">S=01, F=10</span> -> outputs <span className="mono font-semibold text-emerald-700">E B (-21)</span></span>
+                  <span><strong>Signed ASR Test:</strong> Load <span className="mono font-semibold">0xD6 (-42)</span>, set <span className="mono font-semibold">S=01, F=10</span> &rarr; outputs <span className="mono font-semibold text-emerald-700">E B (-21)</span></span>
                 </li>
               </ul>
               <a href={CIRCUITVERSE_URL} target="_blank" rel="noreferrer" className="btn-primary w-full sm:w-auto">
