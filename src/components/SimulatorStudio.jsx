@@ -2,28 +2,53 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Play, Pause, SkipForward, SkipBack, RotateCcw, CheckCircle2, Layers, Box } from 'lucide-react';
 import Circuit2DSimulator from './Circuit2DSimulator';
 import Silicon3DBoard from './Silicon3DBoard';
+import {
+  UsrBitCellCanvas,
+  Usr4BitSliceCanvas,
+  ShiftFeedbackCanvas,
+  StatusFlagCanvas,
+  ClockAndModeCanvas,
+} from './SubcircuitSimulators';
 import { TEST_CASES } from '../data/projectData';
-import { buildAllFourSteps, computeNextRegisterState } from '../data/usrLogic';
+import {
+  buildAllFourSteps,
+  buildSubcircuitFourSteps,
+  computeNextRegisterState,
+  evalUsrBitCell,
+  evalUsr4BitSlice,
+} from '../data/usrLogic';
 
-const STEP_LABELS = [
-  '1. Inputs Enter Units',
-  '2. Bits Move to Slices',
-  '3. Clock Locks Q[7:0]',
-  '4. Hex & Lamps Update',
+const SUBCIRCUIT_TABS = [
+  { id: 'main', label: '8-Bit USR System' },
+  { id: 'cell', label: 'UsrBitCell' },
+  { id: 'slice', label: 'Usr4BitSlice' },
+  { id: 'feedback', label: 'ShiftFeedbackUnit' },
+  { id: 'flags', label: 'StatusFlagUnit' },
+  { id: 'clock', label: 'ClockAndModeUnit' },
 ];
 
 export default function SimulatorStudio() {
   const [viewMode, setViewMode] = useState('2d');
+  const [activeTab, setActiveTab] = useState('main');
+
+  // Main 8-Bit System state
   const [q, setQ] = useState(0xA5);
   const [beforeQ, setBeforeQ] = useState(0xA5);
   const [d, setD] = useState(0xB5);
-  const [s, setS] = useState(1); // Default Shift Right so user immediately sees bit movement!
-  const [f, setF] = useState(1); // Circular Rotate
+  const [s, setS] = useState(1);
+  const [f, setF] = useState(1);
   const [extSR, setExtSR] = useState(0);
   const [extSL, setExtSL] = useState(1);
   const [clr, setClr] = useState(0);
 
-  const [microStep, setMicroStep] = useState(0); // 0=idle, 1..4=animated step
+  // Subcircuit states
+  const [cellSt, setCellSt] = useState({ qBit: 1, beforeQBit: 1, rightIn: 0, leftIn: 1, parIn: 1, s: 1, clr: 0 });
+  const [sliceSt, setSliceSt] = useState({ q4: 0xA, beforeQ4: 0xA, d4: 0x5, srIn: 1, slIn: 0, s: 1, clr: 0 });
+  const [fbSt, setFbSt] = useState({ extSR: 0, extSL: 1, q7: 1, q0: 0, f: 1 });
+  const [flagSt, setFlagSt] = useState({ q: 0xA5 });
+  const [clkSt, setClkSt] = useState({ clkStep: 0, autoEn: 0, autoClk: 1, s: 1 });
+
+  const [microStep, setMicroStep] = useState(0);
   const [isStepping, setIsStepping] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [speedMs, setSpeedMs] = useState(1100);
@@ -31,15 +56,35 @@ export default function SimulatorStudio() {
 
   const timerRef = useRef(null);
 
-  const commitTransition = () => {
-    const res = computeNextRegisterState({ q, d, s, f, extSR, extSL, clr });
-    setBeforeQ(q);
-    setQ(res.nextQ);
+  const commitActiveTransition = () => {
+    if (activeTab === 'main') {
+      const res = computeNextRegisterState({ q, d, s, f, extSR, extSL, clr });
+      setBeforeQ(q);
+      setQ(res.nextQ);
+    } else if (activeTab === 'cell') {
+      const ev = evalUsrBitCell(cellSt);
+      setCellSt((st) => ({ ...st, beforeQBit: st.qBit, qBit: ev.nextQ }));
+    } else if (activeTab === 'slice') {
+      const ev = evalUsr4BitSlice(sliceSt);
+      setSliceSt((st) => ({ ...st, beforeQ4: st.q4, q4: ev.nextQ4 }));
+    }
+  };
+
+  const revertActiveTransition = () => {
+    if (activeTab === 'main') setQ(beforeQ);
+    else if (activeTab === 'cell') setCellSt((st) => ({ ...st, qBit: st.beforeQBit }));
+    else if (activeTab === 'slice') setSliceSt((st) => ({ ...st, q4: st.beforeQ4 }));
+  };
+
+  const snapshotCycleStart = () => {
+    if (activeTab === 'main') setBeforeQ(q);
+    else if (activeTab === 'cell') setCellSt((st) => ({ ...st, beforeQBit: st.qBit }));
+    else if (activeTab === 'slice') setSliceSt((st) => ({ ...st, beforeQ4: st.q4 }));
   };
 
   const triggerAnimatedPulse = () => {
     if (isStepping) return;
-    setBeforeQ(q);
+    snapshotCycleStart();
     setIsStepping(true);
     setMicroStep(1);
   };
@@ -48,7 +93,7 @@ export default function SimulatorStudio() {
     if (!isStepping) return;
     timerRef.current = setTimeout(() => {
       if (microStep < 4) {
-        if (microStep === 2) commitTransition();
+        if (microStep === 2) commitActiveTransition();
         setMicroStep((prev) => prev + 1);
       } else {
         setIsStepping(false);
@@ -56,27 +101,35 @@ export default function SimulatorStudio() {
       }
     }, speedMs);
     return () => clearTimeout(timerRef.current);
-  }, [isStepping, microStep, speedMs]);
+  }, [isStepping, microStep, speedMs, activeTab]);
 
   useEffect(() => {
     if (!autoPlay || isStepping) return;
     const id = setTimeout(() => triggerAnimatedPulse(), 450);
     return () => clearTimeout(id);
-  }, [autoPlay, isStepping, q, s, f, clr]);
+  }, [autoPlay, isStepping, q, cellSt.qBit, sliceSt.q4, activeTab]);
+
+  const switchTab = (tabId) => {
+    setAutoPlay(false);
+    setIsStepping(false);
+    setMicroStep(0);
+    setActiveTab(tabId);
+    setViewMode('2d');
+  };
 
   const nextStep = () => {
     setAutoPlay(false);
     setIsStepping(false);
     if (microStep === 0) {
-      setBeforeQ(q);
+      snapshotCycleStart();
       setMicroStep(1);
     } else if (microStep === 2) {
-      commitTransition();
+      commitActiveTransition();
       setMicroStep(3);
     } else if (microStep === 3) {
       setMicroStep(4);
     } else if (microStep >= 4) {
-      setBeforeQ(q);
+      snapshotCycleStart();
       setMicroStep(0);
     } else {
       setMicroStep(microStep + 1);
@@ -86,21 +139,42 @@ export default function SimulatorStudio() {
   const prevStep = () => {
     setAutoPlay(false);
     setIsStepping(false);
-    if (microStep === 3) setQ(beforeQ);
+    if (microStep === 3) revertActiveTransition();
     setMicroStep((prev) => Math.max(0, prev - 1));
   };
 
   const jumpToStep = (target) => {
     setAutoPlay(false);
     setIsStepping(false);
-    if (target >= 3 && microStep < 3) commitTransition();
-    else if (target < 3 && microStep >= 3) setQ(beforeQ);
+    if (target >= 3 && microStep < 3) commitActiveTransition();
+    else if (target < 3 && microStep >= 3) revertActiveTransition();
     setMicroStep(target);
+  };
+
+  const resetActiveTab = () => {
+    setAutoPlay(false);
+    setIsStepping(false);
+    setMicroStep(0);
+    if (activeTab === 'main') {
+      setBeforeQ(0xA5); setQ(0xA5); setD(0xB5); setS(1); setF(1); setExtSR(0); setExtSL(1); setClr(0);
+    } else if (activeTab === 'cell') {
+      setCellSt({ qBit: 1, beforeQBit: 1, rightIn: 0, leftIn: 1, parIn: 1, s: 1, clr: 0 });
+    } else if (activeTab === 'slice') {
+      setSliceSt({ q4: 0xA, beforeQ4: 0xA, d4: 0x5, srIn: 1, slIn: 0, s: 1, clr: 0 });
+    } else if (activeTab === 'feedback') {
+      setFbSt({ extSR: 0, extSL: 1, q7: 1, q0: 0, f: 1 });
+    } else if (activeTab === 'flags') {
+      setFlagSt({ q: 0xA5 });
+    } else {
+      setClkSt({ clkStep: 0, autoEn: 0, autoClk: 1, s: 1 });
+    }
   };
 
   const loadTestCase = (tc) => {
     setAutoPlay(false);
     setIsStepping(false);
+    setActiveTab('main');
+    setViewMode('2d');
     setBeforeQ(tc.initQ);
     setQ(tc.initQ);
     setD(tc.d);
@@ -114,18 +188,24 @@ export default function SimulatorStudio() {
     setIsStepping(true);
   };
 
-  const allSteps = buildAllFourSteps({ q, beforeQ, d, s, f, extSR, extSL, clr, microStep });
+  const allSteps =
+    activeTab === 'main'
+      ? buildAllFourSteps({ q, beforeQ, d, s, f, extSR, extSL, clr, microStep })
+      : buildSubcircuitFourSteps(
+          activeTab,
+          { cell: cellSt, slice: sliceSt, feedback: fbSt, flags: flagSt, clock: clkSt }[activeTab],
+          microStep
+        );
 
   return (
     <section id="simulator" className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-4">
-      {/* Ultra-Simple Header + View Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-            Interactive Circuit Simulation (Step-by-Step)
+            Interactive Circuit Simulation (All 6 CircuitVerse Tabs)
           </h2>
           <p className="text-sm text-slate-600 mt-0.5">
-            Click any green input on the left, then press <strong className="text-emerald-700">Play Step-by-Step</strong> to watch signals flow left &rarr; right!
+            Switch between the main 8-Bit USR System or any subcircuit, click the green inputs on the left, and press <strong className="text-emerald-700">Play Step-by-Step</strong>!
           </p>
         </div>
 
@@ -141,7 +221,7 @@ export default function SimulatorStudio() {
           </button>
           <button
             type="button"
-            onClick={() => setViewMode('3d')}
+            onClick={() => { setActiveTab('main'); setViewMode('3d'); }}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition ${
               viewMode === '3d' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-900 hover:bg-emerald-100'
             }`}
@@ -151,7 +231,30 @@ export default function SimulatorStudio() {
         </div>
       </div>
 
-      {/* Single Sleek Playback Toolbar + 4 Step Pills */}
+      {/* CircuitVerse-Style 6 Subcircuit Tabs */}
+      {viewMode === '2d' && (
+        <div className="flex flex-wrap gap-1.5 bg-emerald-50/70 p-1.5 rounded-xl border border-emerald-200">
+          {SUBCIRCUIT_TABS.map((t) => {
+            const on = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => switchTab(t.id)}
+                className={`px-3.5 py-2 rounded-lg text-xs font-extrabold mono cursor-pointer transition ${
+                  on
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-white text-emerald-900 border border-emerald-100 hover:bg-emerald-100'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Playback Bar */}
       <div className="rounded-2xl border border-emerald-200 bg-white p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={triggerAnimatedPulse} disabled={isStepping} className="btn-primary text-xs py-2 px-4 disabled:opacity-60">
@@ -173,16 +276,11 @@ export default function SimulatorStudio() {
             {autoPlay ? <Pause size={13} /> : <Play size={13} />}
             {autoPlay ? 'Pause' : 'Loop'}
           </button>
-          <button
-            type="button"
-            onClick={() => { setAutoPlay(false); setIsStepping(false); setMicroStep(0); setBeforeQ(0xA5); setQ(0xA5); setClr(0); }}
-            className="btn-secondary text-xs py-2 px-3"
-          >
+          <button type="button" onClick={resetActiveTab} className="btn-secondary text-xs py-2 px-3">
             <RotateCcw size={13} /> Reset
           </button>
         </div>
 
-        {/* Speed Selector */}
         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
           <span>Speed:</span>
           {[
@@ -204,34 +302,10 @@ export default function SimulatorStudio() {
         </div>
       </div>
 
-      {/* Simple 4-Step Flow Indicator (Input -> Output) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        {STEP_LABELS.map((lbl, idx) => {
-          const stepNum = idx + 1;
-          const active = microStep === stepNum;
-          const done = microStep > stepNum;
-          return (
-            <button
-              key={lbl}
-              type="button"
-              onClick={() => jumpToStep(stepNum)}
-              style={active ? { backgroundColor: '#059669', color: '#ffffff', borderColor: '#047857' } : undefined}
-              className={`px-3 py-2.5 rounded-xl border text-xs font-extrabold text-left cursor-pointer transition-transform duration-150 ${
-                active
-                  ? 'shadow-md scale-[1.02] pulse-step'
-                  : done
-                  ? 'bg-emerald-50 text-emerald-900 border-emerald-400'
-                  : 'bg-white text-slate-600 border-emerald-100 hover:border-emerald-300'
-              }`}
-            >
-              {lbl}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Full-Width Interactive CircuitVerse Canvas (OR Optional 3D View) */}
-      {viewMode === '2d' ? (
+      {/* Active Interactive Diagram (Main OR Subcircuit OR Optional 3D) */}
+      {viewMode === '3d' ? (
+        <Silicon3DBoard q={q} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+      ) : activeTab === 'main' ? (
         <Circuit2DSimulator
           q={q}
           beforeQ={beforeQ}
@@ -250,11 +324,19 @@ export default function SimulatorStudio() {
           onToggleCLR={() => setClr((v) => v ^ 1)}
           onPulseClock={triggerAnimatedPulse}
         />
+      ) : activeTab === 'cell' ? (
+        <UsrBitCellCanvas state={cellSt} setState={setCellSt} microStep={microStep} onPulse={triggerAnimatedPulse} />
+      ) : activeTab === 'slice' ? (
+        <Usr4BitSliceCanvas state={sliceSt} setState={setSliceSt} microStep={microStep} onPulse={triggerAnimatedPulse} />
+      ) : activeTab === 'feedback' ? (
+        <ShiftFeedbackCanvas state={fbSt} setState={setFbSt} microStep={microStep} />
+      ) : activeTab === 'flags' ? (
+        <StatusFlagCanvas state={flagSt} setState={setFlagSt} microStep={microStep} />
       ) : (
-        <Silicon3DBoard q={q} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+        <ClockAndModeCanvas state={clkSt} setState={setClkSt} microStep={microStep} />
       )}
 
-      {/* All 4 Steps Shown Together at Once (Click any step to focus it on the circuit!) */}
+      {/* All 4 Step Explanations Shown Simultaneously for the Active Circuit */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {allSteps.map((st) => {
           const active = microStep === st.id;
@@ -291,10 +373,10 @@ export default function SimulatorStudio() {
         })}
       </div>
 
-      {/* Compact Quick Examples Strip */}
+      {/* Quick Test Presets */}
       <div id="tests" className="pt-2">
         <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-2">
-          One-Click Examples (Try Any Mode Automatically):
+          One-Click 8-Bit Test Scenarios (Main System):
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
           {TEST_CASES.map((tc) => (
@@ -303,7 +385,7 @@ export default function SimulatorStudio() {
               type="button"
               onClick={() => loadTestCase(tc)}
               className={`p-2.5 rounded-xl border text-left cursor-pointer transition ${
-                activeTestId === tc.id
+                activeTestId === tc.id && activeTab === 'main'
                   ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
                   : 'bg-white text-slate-800 border-emerald-200 hover:bg-emerald-50'
               }`}
