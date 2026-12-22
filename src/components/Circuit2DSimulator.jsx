@@ -244,7 +244,7 @@ export default function Circuit2DSimulator({ q, d, s, f, extSR, extSL, clr, micr
           {isShiftR && (
             <>
               <path
-                d="M 64 466 L 64 245 L 225 245 L 225 182 L 235 182"
+                d="M 28 489 L 8 489 L 8 245 L 225 245 L 225 182 L 235 182"
                 fill="none"
                 stroke="#059669"
                 strokeWidth={microStep >= 1 && microStep <= 2 ? '3.5' : '2'}
@@ -253,7 +253,7 @@ export default function Circuit2DSimulator({ q, d, s, f, extSR, extSL, clr, micr
               />
               {(microStep === 1 || microStep === 2) && (
                 <circle r="6" fill="#10b981" stroke="#ffffff" strokeWidth="2">
-                  <animateMotion dur="1.1s" repeatCount="indefinite" path="M 64 466 L 64 245 L 225 245 L 225 182 L 235 182" />
+                  <animateMotion dur="1.1s" repeatCount="indefinite" path="M 28 489 L 8 489 L 8 245 L 225 245 L 225 182 L 235 182" />
                 </circle>
               )}
             </>
@@ -580,11 +580,11 @@ export default function Circuit2DSimulator({ q, d, s, f, extSR, extSL, clr, micr
                     stroke={on ? '#047857' : '#cbd5e1'}
                     strokeWidth="1.5"
                   />
-                  <circle cx="810" cy={fy + 22} r="7" fill={on ? '#a7f3d0' : '#cbd5e1'} />
-                  <text x="826" y={fy + 25} fill={on ? '#ffffff' : '#0f172a'} fontSize="11" fontWeight="800" fontFamily="JetBrains Mono">
+                  <circle cx="806" cy={fy + 22} r="6.5" fill={on ? '#a7f3d0' : '#cbd5e1'} />
+                  <text x="820" y={fy + 25} fill={on ? '#ffffff' : '#0f172a'} fontSize="10" fontWeight="800" fontFamily="JetBrains Mono">
                     {fl.lbl} = {fl.val}
                   </text>
-                  <text x="802" y={fy + 44} fill={on ? '#d1fae5' : '#64748b'} fontSize="9.5" fontFamily="JetBrains Mono">
+                  <text x="798" y={fy + 44} fill={on ? '#d1fae5' : '#64748b'} fontSize="8.8" fontFamily="JetBrains Mono">
                     {fl.gate} • {fl.eq}
                   </text>
                 </g>
