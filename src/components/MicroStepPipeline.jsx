@@ -27,16 +27,16 @@ export default function MicroStepPipeline({ q, d, s, f, extSR, extSL, clr, micro
           return (
             <div
               key={st.id}
-              className={`rounded-xl p-3 border transition-all duration-300 ${
+              className={`rounded-xl p-3 border transition-transform duration-150 ${
                 isActive
                   ? 'bg-emerald-600 text-white border-emerald-700 shadow-lg pulse-step scale-[1.02]'
                   : isDone
                   ? 'bg-emerald-50 text-emerald-900 border-emerald-400'
-                  : 'bg-white text-slate-600 border-emerald-100'
+                  : 'bg-white text-slate-700 border-emerald-100'
               }`}
             >
               <div className="text-xs font-extrabold tracking-wide uppercase">{st.title}</div>
-              <div className={`text-[11px] mt-0.5 ${isActive ? 'text-emerald-50' : 'text-slate-500'}`}>{st.sub}</div>
+              <div className={`text-[11px] mt-0.5 ${isActive ? 'text-white/90' : 'text-slate-500'}`}>{st.sub}</div>
             </div>
           );
         })}

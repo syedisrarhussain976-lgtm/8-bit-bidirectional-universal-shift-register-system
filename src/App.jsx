@@ -90,35 +90,66 @@ export default function App() {
       {/* 6 Subcircuit Tabs & Screenshots */}
       <ModuleExplorer />
 
-      {/* Live Embedded CircuitVerse Project */}
+      {/* Live CircuitVerse Launch Console (External Simulator) */}
       <section id="circuitverse" className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="pill-emerald"><Layers size={13} /> Live Hosted Simulator</span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-              Live CircuitVerse Interactive Canvas
+              Open Live CircuitVerse Project &amp; Download Netlist
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Test inputs directly inside the live public CircuitVerse deployment hosted under Syed Israr Hussain’s account.
+              CircuitVerse prevents cross-origin iframe embedding via X-Frame-Options, so launch the live interactive circuit directly in a dedicated tab or inspect the local backup file.
             </p>
           </div>
-          <a href={CIRCUITVERSE_URL} target="_blank" rel="noreferrer" className="btn-primary text-xs">
-            Open Fullscreen Simulator <ExternalLink size={14} />
-          </a>
+          <div className="flex flex-wrap gap-2.5">
+            <a href={`${baseUrl}COA_Project_8Bit_USR_System.cv`} download className="btn-secondary text-xs">
+              <Download size={14} /> Download .CV File
+            </a>
+            <a href={CIRCUITVERSE_URL} target="_blank" rel="noreferrer" className="btn-primary text-xs">
+              Launch Live Simulator <ExternalLink size={14} />
+            </a>
+          </div>
         </div>
 
-        <div className="card-3d overflow-hidden border-2 border-emerald-300">
-          <div className="px-4 py-2.5 bg-emerald-600 text-white flex items-center justify-between text-xs font-bold mono">
-            <span>{CIRCUITVERSE_URL}</span>
-            <span>PUBLIC • VERIFIED</span>
+        <div className="card-3d overflow-hidden border-2 border-emerald-300 bg-white">
+          <div className="px-4 py-2.5 bg-emerald-600 text-white flex flex-wrap items-center justify-between gap-2 text-xs font-bold mono">
+            <span className="truncate">{CIRCUITVERSE_URL}</span>
+            <span>PUBLIC • VERIFIED 6 SCOPES • 0 COLLISIONS</span>
           </div>
-          <iframe
-            src={CIRCUITVERSE_URL}
-            title="Live CircuitVerse 8-Bit Bidirectional Universal Shift Register System"
-            className="w-full h-[540px] border-0 bg-white"
-            loading="lazy"
-            allowFullScreen
-          />
+          <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 rounded-2xl border border-emerald-200 overflow-hidden bg-white shadow-sm">
+              <img
+                src={`${baseUrl}screenshots/Main.png`}
+                alt="Live CircuitVerse 8-Bit USR Top-Level Schematic"
+                className="w-full h-auto block"
+              />
+            </div>
+            <div className="lg:col-span-5 space-y-4">
+              <h3 className="text-xl font-extrabold text-slate-900">Ready for Live Examiner Viva</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Every switch, mode LED, status flag (<span className="mono font-semibold text-emerald-700">Z / P / N</span>), and dual{' '}
+                <span className="mono font-semibold text-emerald-700">HexDisplay</span> works interactively in CircuitVerse.
+              </p>
+              <ul className="space-y-2 text-xs text-slate-700">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <span><strong>Author Account:</strong> Syed Israr Hussain (Reg No: 252U1R1235) — Public Access</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <span><strong>Quick Viva Test:</strong> Set <span className="mono font-semibold">D=0xA5, S=11</span> and toggle <span className="mono font-semibold">CLK_Step</span> -> HEX shows <span className="mono font-semibold text-emerald-700">A 5</span></span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <span><strong>Signed ASR Test:</strong> Load <span className="mono font-semibold">0xD6 (-42)</span>, set <span className="mono font-semibold">S=01, F=10</span> -> outputs <span className="mono font-semibold text-emerald-700">E B (-21)</span></span>
+                </li>
+              </ul>
+              <a href={CIRCUITVERSE_URL} target="_blank" rel="noreferrer" className="btn-primary w-full sm:w-auto">
+                Open CircuitVerse Simulator Now <ExternalLink size={15} />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
