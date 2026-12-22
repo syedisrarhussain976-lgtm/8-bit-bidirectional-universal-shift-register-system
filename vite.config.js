@@ -4,5 +4,5 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/COA-Project/',
+  base: '/8-bit-bidirectional-universal-shift-register-system/',
 })
