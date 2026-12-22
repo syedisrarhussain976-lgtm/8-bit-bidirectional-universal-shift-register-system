@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, Pause, SkipForward, SkipBack, RotateCcw, CheckCircle2, Layers, Box, ArrowRight } from 'lucide-react';
+import { Play, Pause, SkipForward, SkipBack, RotateCcw, CheckCircle2, Layers, Box } from 'lucide-react';
 import Circuit2DSimulator from './Circuit2DSimulator';
 import Silicon3DBoard from './Silicon3DBoard';
 import { TEST_CASES } from '../data/projectData';
-import { buildKidFriendlyStory, computeNextRegisterState } from '../data/usrLogic';
+import { buildAllFourSteps, computeNextRegisterState } from '../data/usrLogic';
 
 const STEP_LABELS = [
   '1. Inputs Enter Units',
@@ -114,7 +114,7 @@ export default function SimulatorStudio() {
     setIsStepping(true);
   };
 
-  const story = buildKidFriendlyStory({ q, beforeQ, d, s, f, extSR, extSL, clr, microStep });
+  const allSteps = buildAllFourSteps({ q, beforeQ, d, s, f, extSR, extSL, clr, microStep });
 
   return (
     <section id="simulator" className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-4">
@@ -254,19 +254,41 @@ export default function SimulatorStudio() {
         <Silicon3DBoard q={q} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
       )}
 
-      {/* Single Crystal-Clear Story Bubble Explaining This Exact Step (Works in BOTH 2D & 3D!) */}
-      <div key={`${microStep}-${s}-${f}-${clr}`} className="story-transition rounded-2xl border-2 border-emerald-300 bg-white p-4 shadow-sm space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-extrabold text-sm sm:text-base text-emerald-900">{story.headline}</div>
-          <span className="mono text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">
-            {story.hexConversion.combined}
-          </span>
-        </div>
-        <p className="text-sm text-slate-700 leading-relaxed">{story.simpleWhy}</p>
-        <p className="text-sm text-emerald-900 font-medium leading-relaxed flex items-start gap-1.5">
-          <ArrowRight size={16} className="text-emerald-600 shrink-0 mt-1" />
-          <span>{microStep === 4 ? `${story.whereGoing} — ${story.howConverting}` : story.whereGoing}</span>
-        </p>
+      {/* All 4 Steps Shown Together at Once (Click any step to focus it on the circuit!) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {allSteps.map((st) => {
+          const active = microStep === st.id;
+          const done = microStep > st.id;
+          return (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => jumpToStep(st.id)}
+              style={active ? { backgroundColor: '#059669', color: '#ffffff', borderColor: '#047857' } : undefined}
+              className={`rounded-2xl p-3.5 border-2 text-left cursor-pointer transition-transform duration-150 ${
+                active
+                  ? 'bg-emerald-600 text-white border-emerald-700 shadow-lg scale-[1.01]'
+                  : done
+                  ? 'bg-emerald-50 text-emerald-950 border-emerald-400'
+                  : 'bg-white text-slate-800 border-emerald-200 hover:border-emerald-400'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className={`text-xs font-extrabold uppercase tracking-wide ${active ? 'text-white' : 'text-emerald-800'}`}>
+                  {st.title}
+                </span>
+                {active && (
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20 text-white mono">
+                    NOW
+                  </span>
+                )}
+              </div>
+              <p className={`text-xs mt-1.5 leading-relaxed ${active ? 'text-emerald-50' : 'text-slate-600'}`}>
+                {st.what}
+              </p>
+            </button>
+          );
+        })}
       </div>
 
       {/* Compact Quick Examples Strip */}

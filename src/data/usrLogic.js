@@ -240,3 +240,63 @@ export function buildKidFriendlyStory({ q, beforeQ = q, d, s, f, extSR, extSL, c
     boxMoves,
   };
 }
+
+/**
+ * Returns all 4 step cards at once so zero-knowledge users see the entire flow
+ * (Inputs -> Slices -> Clock Latch -> Hex & Lamps) simultaneously on one screen.
+ */
+export function buildAllFourSteps({ q, beforeQ = q, d, s, f, extSR, extSL, clr, microStep }) {
+  const cycleStartQ = microStep >= 3 ? beforeQ : q;
+  const sim = computeNextRegisterState({ q: cycleStartQ, d, s, f, extSR, extSL, clr });
+  const endQ = microStep >= 3 ? q : sim.nextQ;
+  const oldStr = getBits(cycleStartQ).join('');
+  const dStr = getBits(d).join('');
+  const endBits = getBits(endQ);
+  const endStr = endBits.join('');
+  const endFlags = getFlags(endQ);
+
+  const weights = [8, 4, 2, 1];
+  const leftSum = endBits.slice(0, 4).map((b, i) => (b ? String(weights[i]) : '0')).join('+');
+  const rightSum = endBits.slice(4, 8).map((b, i) => (b ? String(weights[i]) : '0')).join('+');
+
+  if (clr === 1) {
+    return [
+      { id: 1, title: 'Step 1: Broom Mode On', what: 'CLR (Reset) is set to 1, bypassing normal Shift/Load rules.' },
+      { id: 2, title: 'Step 2: Red Wire Fires', what: 'Reset signal travels straight to both Upper [7:4] and Lower [3:0] chips.' },
+      { id: 3, title: 'Step 3: Instant Zero', what: `Old ${oldStr} is wiped to 00000000 immediately (no clock needed).` },
+      { id: 4, title: 'Step 4: Hex 00 & Zero Lamp', what: 'Both displays show 0 and Zero (Z) bulb turns bright green (1)!' },
+    ];
+  }
+
+  const fbRule = [
+    `Outside button feeds SR=${sim.srIn} / SL=${sim.slIn}`,
+    `Circular Loop wraps Q0 (${cycleStartQ & 1}) / Q7 (${(cycleStartQ >> 7) & 1})`,
+    `Sign Copycat keeps MSB (${(cycleStartQ >> 7) & 1}) so negative numbers ÷ 2`,
+    `Opposite Mirror flips Q7 (${(cycleStartQ >> 7) & 1} -> ${(cycleStartQ >> 7) ^ 1})`,
+  ][f];
+
+  const step1What = [
+    'S=00 lights "Data Hold" LED — boxes ignore D[7:0] and hug their current values.',
+    `S=01 picks "Shift Right" LED; Feedback Ctrl runs ${fbRule}.`,
+    `S=10 picks "Shift Left" LED; Feedback Ctrl runs ${fbRule}.`,
+    `S=11 lights "Parallel Load" LED; Splitter sends D[7:0] (${dStr}) toward slices.`,
+  ][s];
+
+  const step2What = [
+    `All 8 cells loop their current bits (${oldStr}) back to their waiting doors.`,
+    `Upper [7:4] receives SR_Out=${sim.srIn}, shifts right, and passes bit across SO_R bridge to Lower [3:0].`,
+    `Lower [3:0] receives SL_Out=${sim.slIn}, shifts left, and passes bit up across SO_L bridge to Upper [7:4].`,
+    `Upper [7:4] grabs ${dStr.slice(0, 4)} and Lower [3:0] grabs ${dStr.slice(4, 8)} ready for the clock.`,
+  ][s];
+
+  const step3What = `CLK_Step bell locks the change: ${oldStr} turns into new Q[7:0] = ${endStr} (0x${endFlags.hexMsb}${endFlags.hexLsb}).`;
+
+  const step4What = `Left (${leftSum}=${endFlags.upperNibble}->${endFlags.hexMsb}) & Right (${rightSum}=${endFlags.lowerNibble}->${endFlags.hexLsb}) light MSB/LSB Hex + Lamps Z=${endFlags.z}, P=${endFlags.p}, N=${endFlags.n}.`;
+
+  return [
+    { id: 1, title: 'Step 1: Inputs Enter Units', what: step1What },
+    { id: 2, title: 'Step 2: Bits Move to Slices', what: step2What },
+    { id: 3, title: 'Step 3: Clock Locks Q[7:0]', what: step3What },
+    { id: 4, title: 'Step 4: Hex & Lamps Update', what: step4What },
+  ];
+}
