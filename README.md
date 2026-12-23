@@ -8,6 +8,7 @@ Interactive **Green & White 2D CircuitVerse Simulator + Optional 3D Hardware Sho
 - **Public CircuitVerse Project:** https://circuitverse.org/users/491924/projects/8-bit-bidirectional-universal-shift-register-system
 - **Interactive 15-Slide PPTX:** [`presentation/COA_Project_8Bit_USR_ProSim_Fade_v2.pptx`](presentation/COA_Project_8Bit_USR_ProSim_Fade_v2.pptx)
 - **Shareable Starter Kit & Master Prompt (ZIP):** [`presentation/COA_PPT_Starter_Kit_Shareable.zip`](presentation/COA_PPT_Starter_Kit_Shareable.zip)
+- **PPTX Generator Scripts & Plain-Text Master Prompt:** [`presentation/scripts/`](presentation/scripts/)
 - **CircuitVerse Netlist File:** [`public/COA_Project_8Bit_USR_System.cv`](public/COA_Project_8Bit_USR_System.cv)
 
 ---
@@ -48,9 +49,10 @@ Built directly from the website's Green & White design tokens and verified with 
 
 ---
 
-## Local Development & Build
+## Local Development, Testing & Build
 ```bash
 npm install
+npm test         # Run automated hardware unit tests (TC-1..TC-8, subcircuits & stories)
 npm run dev      # Start local Vite dev server
 npm run build    # Build production bundle into dist/
 ```

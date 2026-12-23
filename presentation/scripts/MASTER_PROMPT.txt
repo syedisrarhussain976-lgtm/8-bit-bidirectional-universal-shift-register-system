@@ -1,0 +1,89 @@
+Build an interactive, beginner-friendly Green & White 3D Hardware Course Project PowerPoint (.pptx) for my COA project using Python (`python-pptx`, `Pillow`, `lxml`, and Windows PowerPoint COM verification via `win32com.client`, falling back to LibreOffice PDF export if COM is unavailable).
+
+==================================================
+1. MY PROJECT DETAILS (REPLACE WITH YOUR OWN — REFERENCE EXAMPLE BELOW)
+==================================================
+[FILL IN YOUR DETAILS HERE]
+- Project Title: <YOUR_PROJECT_TITLE>
+- Learning Group Number: <LG-X>
+- CircuitVerse Public Link: <https://circuitverse.org/users/.../projects/...>
+- Optional Companion Website URL (if any): <https://...>
+- GitHub Repo URL (if any): <https://github.com/...>
+- Screenshots / .cv Files Attached or in Workspace: <.cv file + Main & Subcircuit screenshots>
+- Group Members (Equal Team Credit — DO NOT add any "Lead" badge):
+  1. <Member 1 Name> – <Reg No> (<Owned Subcircuit>)
+  2. <Member 2 Name> – <Reg No> (<Owned Subcircuit>)
+  3. <Member 3 Name> – <Reg No> (<Owned Subcircuit>)
+  4. <Member 4 Name> – <Reg No> (<Owned Subcircuit>)
+  5. <Member 5 Name> – <Reg No> (<Owned Subcircuit>)
+
+[WORKING REFERENCE EXAMPLE — DO NOT COPY THIS DATA, USE MINE ABOVE]
+- Project Title: 8-Bit Bidirectional Universal Shift Register System
+- Learning Group Number: LG-4 (Learning Group 4)
+- CircuitVerse Public Link: https://circuitverse.org/users/491924/projects/8-bit-bidirectional-universal-shift-register-system
+- Companion Website URL: https://8-bit-bidirectional-universal-shift-register-system.vercel.app/
+- GitHub Repo URL: https://github.com/syedisrarhussain976-lgtm/8-bit-bidirectional-universal-shift-register-system
+- Screenshots / .cv Files: COA_Project_8Bit_USR_System.cv, Main.png, Cell.png, Slice.png, Feedback.png, Flags.png, Clock.png
+- Group Members (20% Equal each):
+  1. Syed Israr Hussain – 252U1R1235 (8-Bit USR System & HexDisplay)
+  2. Sylada Sai Manikanta Bharat – 252U1R1236 (UsrBitCell)
+  3. Yerram Srijani – 252U1R1232 (Usr4BitSlice)
+  4. Sure Abhiram – 252U1R1234 (ShiftFeedbackUnit)
+  5. Ashish – 252U1R1233 (ClockAndModeUnit & StatusFlagUnit)
+
+==================================================
+2. STRICT SLIDE COUNT, SIMPLE UI & SLIDE 1 RULE
+==================================================
+- Slide Count: Strictly **10 to 15 slides** (target **14 slides**), 16:9 widescreen (`13.333" x 7.5"`).
+- Slide 1 (Introduction Page Rule): Show **ONLY** the **Project Title**, **`COA Course Project • Learning Group <X>`**, the **Member Cards (Name + Reg No + LG)**, and **1 clean `Start Interactive Demo →` button**. Keep Slide 1 spacious with zero extra KPI grids, stats, or dense toolbars.
+- Simple, Zero-Knowledge CircuitVerse UI:
+  - NO stacked double navbars, NO crowded pill walls, NO complex engineering jargon without plain-English meaning.
+  - At most 2 tiny top-right return buttons (`Home`, `2D Sim`) plus 1–3 clear action buttons on simulator slides (`▶ Click: Animate Signal Flow`, `Next Step →`, `Switch to 3D View →`).
+  - Explain everything as if teaching someone with zero hardware background (use everyday analogies alongside real COA names, e.g., in the reference project: "8 Toy Boxes", "Rule Picker 4:1 MUX", "Clock Bell", "3 Helper Lamps Zero/Parity/Sign").
+
+==================================================
+3. VISUAL THEME & HARDWARE DESIGN SYSTEM
+==================================================
+- Green & White 3D Hardware Theme:
+  - 1920x1080 custom PIL-rendered background plates: crisp mint-white (`#F7FCF9`) with soft emerald radial glow and a subtle 40px schematic grid (`bg_simple_clean.png` for title/3D/demo slides, `bg_simple_grid.png` for schematic slides).
+  - Elevated 3D white cards (`#FFFFFF`, `#BBF7D0` borders, left emerald accent stripe `#059669`, relaxedInset `<a:bevelT>`, soft `#D1FAE5` 3D extrusion `<a:sp3d>`, and soft `#064E3B` outer shadow).
+  - Active inputs, logic `1` states, active step cards, and primary buttons in vivid emerald (`#10B981` / `#059669`) with crisp white text; inactive `0` states in clean white/slate (`#FFFFFF` / `#CBD5E1`).
+  - Crisp typography: `Segoe UI` for titles/explanations + `Consolas` monospace for binary/hex vectors (`0xA5`, `10100101`), gate labels, and equations.
+
+==================================================
+4. COMPLETE 14-SLIDE ARCHITECTURE (ALL CONTENT INCLUDED)
+==================================================
+1. **Slide 1 — Introduction Page:** ONLY Project Name, Learning Group `<X>`, all Group Members + Reg Nos, and `Start Interactive Demo →`.
+2. **Slide 2 — Beginner Overview & Problem Statement:** Why trivial gates fail university LG complexity rules + simple analogy of how our full system works + 4 main operation cards (e.g., Data Hold `00`, Shift Right `01`, Shift Left `10`, Parallel Load `11`).
+3. **Slide 3 — System Architecture Map:** Interactive grid of all modular CircuitVerse scopes (Main + every Subcircuit)—clicking any module card jumps (`ppaction://hlinksldjump`) directly to its simulation slide.
+4. **Slide 4 — Interactive 2D Simulator (Steps 1–2: Inputs & Routing):** Authentic CircuitVerse-style green/white vector schematic (green inputs left, subcircuit cards middle, Dual 7-Segment HexDisplays & LEDs right) + **all 4 plain-English Step Cards visible simultaneously below** + interactive `▶ Click: Animate Signal Flow` trigger.
+5. **Slide 5 — Interactive 2D Simulator (Steps 3–4: Clock Latch & Final Output):** Uses **Morph (`p159:morph`)** from Slide 4 so the signal orb glides cleanly, clock latches new bits, Dual 7-Segment displays & LEDs update, and Step 4 highlights `[NOW]`.
+6. **Slide 6 — Optional 3D Hardware Board View:** Tilted 3D perspective stage (`<a:camera prst="perspectiveAbove">`) with tall extruded emerald `'1'` cubes and flat white `'0'` tiles + dashed clock wave rail + interactive `▶ Click: Send Clock Wave` trigger + `← Back to 2D Schematic`.
+7. **Slides 7–9 — Interactive Subcircuit Simulations (Vector Gates + Click Triggers):** Build clean schematic vector slides covering ALL subcircuits of my project, using **custom `<a:custGeom>` cubic-Bezier ANSI/IEEE gates** (never blurry raster icons or rotated mismatched trapezoids):
+   - Unrotated left-to-right `4:1 MUX` & Splitter trapezoids (`4:7 Split`, `0:1`)
+   - Curved `AND`, `OR`, `NOR` (with output bubble), `XOR` (with double concave arc), and `NOT` inverter triangles (with bubble)
+   - Zero floating wire stubs—every gate input/output must connect cleanly to its bus/rail.
+8. **Slide 10 — Verified Test Cases (`TC-1` to `TC-8`):** Full verification table showing ID, Scenario, Control Inputs, Initial State, Expected Output, Plain-English Result, and green `PASS` badge (`8/8 PASS`).
+9. **Slide 11 — Control Truth Tables & Core Equations:** Mode & control truth tables side-by-side plus clean Boolean & timing equations below.
+10. **Slide 12 — Real CircuitVerse Project Captures:** 3D monitor-bezel showcase embedding the actual CircuitVerse scope screenshots (`Main.png` and every subcircuit) with aspect-ratio-safe centering.
+11. **Slide 13 — Real-World Uses, Interactive Features & Future Upgrades:** 3 clean columns covering (a) Real-world processor/I/O applications + current limitations, (b) Interactive simulation features mirrored in this deck, and (c) Future hardware upgrades (bit-width scaling, tri-state bus OE, barrel/pipeline upgrades, Verilog & waveform export).
+12. **Slide 14 — Live Demo Launch & Team Summary:** Equal `20% Equal` team participation summary (no `Lead` badge) + large clickable launch buttons for Live Website, CircuitVerse Project, GitHub Repo, plus `← Replay 2D Main Simulator` and `↺ Back to Introduction`.
+
+==================================================
+5. PRO ANIMATIONS, TRIGGERS & CLEAN TRANSITIONS (SIMS RICH, TEXT/SLIDES FADE-ONLY!)
+==================================================
+Keep slide transitions and text/card entrances sleek and professional — NEVER use spinning, rotating (`presetID=31`), glitter, flip, honeycomb, doors, ferris, or flythrough transitions on slides or text:
+1. **Slide Transitions & Non-Simulation Text/Card Animations (CLEAN FADE ONLY):**
+   - Use smooth **Fade** (`<p:fade/>`, `EntryEffect=3849`) on slide transitions (and optional `p159:morph` `3954` ONLY between consecutive 2D simulation steps so orbs/bits glide cleanly).
+   - Every title, text card, table, screenshot bezel, and button entrance must use pure **Fade In** (`presetID="10"`, `presetClass="entr"`, `<p:animEffect transition="in" filter="fade"/>`) with proper 3-level `<p:timing>` nesting.
+2. **Keep Rich Multi-Stage Animations Strictly on Circuit Simulations (`nodeType="interactiveSeq"` & Step Tracing):**
+   - On every simulator slide, bind an `interactiveSeq` (`<p:cond evt="onClick">` on the `▶ Click: Simulate ...` button) plus step-by-step simulation spotlights:
+     - **Signal Carrier Motion (`animMotion`, `presetClass="path"`):** Carrier orbs & bit blocks traveling wire-by-wire from inputs -> MUX/gates -> registers -> LEDs.
+     - **Gate & Bit Ripple Pulse (`animScale` `by 115%`, `autoRev="1"`, `presetID="6"`):** Active logic gates, bit cubes, and output displays pulse when latched.
+     - **Spotlight Focus & Step Callouts:** Glowing highlight rings fade in/out cleanly as each simulation step executes.
+
+==================================================
+6. MANDATORY AUDIT & VISUAL QA BEFORE FINISHING
+==================================================
+1. Open the generated `.pptx` via PowerPoint COM (`win32com.client`), verify `EntryEffect != 0`, `Hyperlinks.Count`, `TimeLine.MainSequence.Count`, and `TimeLine.InteractiveSequences.Count` on every slide, and export all slides to 1600x900 PNGs + PDF.
+2. Visually inspect EVERY rendered slide PNG to verify: zero text clipping, zero overlapping cards/buttons, proper left-to-right gate/trapezoid orientation, connected wires (no disconnected stubs), and clean Slide 1 compliance (Title + LG + Members only). Fix any defects and re-export before giving me the final `.pptx`.
