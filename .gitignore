@@ -1,4 +1,12 @@
 node_modules/
 dist/
+coverage/
+.vercel/
+.env
+.env.*
 .DS_Store
+Thumbs.db
 *.log
+~$*.pptx
+__pycache__/
+*.pyc
