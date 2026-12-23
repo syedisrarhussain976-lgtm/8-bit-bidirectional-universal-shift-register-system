@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink, Download, Layers, CheckCircle2, Users, Sparkles } from 'lucide-react';
+import { ExternalLink, Download, Presentation, Layers, CheckCircle2, Users, Sparkles } from 'lucide-react';
 import SimulatorStudio from './components/SimulatorStudio';
 import ModuleExplorer from './components/ModuleExplorer';
 import { CIRCUITVERSE_URL, LG_MEMBERS } from './data/projectData';
@@ -60,6 +60,9 @@ export default function App() {
                 <a href={`${baseUrl}COA_Project_8Bit_USR_System.cv`} download className="btn-secondary">
                   <Download size={16} /> Download .CV Circuit
                 </a>
+                <a href={`${baseUrl}COA_Project_8Bit_USR_ProSim_Fade_v2.pptx`} download className="btn-secondary">
+                  <Presentation size={16} /> Download Interactive PPTX
+                </a>
                 <a href={CIRCUITVERSE_URL} target="_blank" rel="noreferrer" className="btn-secondary">
                   <ExternalLink size={16} /> CircuitVerse Public Link
                 </a>
@@ -105,6 +108,9 @@ export default function App() {
           <div className="flex flex-wrap gap-2.5">
             <a href={`${baseUrl}COA_Project_8Bit_USR_System.cv`} download className="btn-secondary text-xs">
               <Download size={14} /> Download .CV File
+            </a>
+            <a href={`${baseUrl}COA_Project_8Bit_USR_ProSim_Fade_v2.pptx`} download className="btn-secondary text-xs">
+              <Presentation size={14} /> Download 15-Slide PPTX
             </a>
             <a href={CIRCUITVERSE_URL} target="_blank" rel="noreferrer" className="btn-primary text-xs">
               Launch Live Simulator <ExternalLink size={14} />
@@ -195,7 +201,7 @@ export default function App() {
             COA Course Project — 8-Bit Bidirectional Universal Shift Register System
           </div>
           <div className="mono text-emerald-700 font-semibold">
-            Built with React, Three.js &amp; CircuitVerse • Hosted on GitHub Pages
+            Built with React, Three.js &amp; CircuitVerse • Hosted on Vercel &amp; GitHub Pages
           </div>
         </div>
       </footer>
