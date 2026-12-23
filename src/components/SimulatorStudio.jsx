@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Play, Pause, SkipForward, SkipBack, RotateCcw, CheckCircle2, Layers, Box } from 'lucide-react';
 import Circuit2DSimulator from './Circuit2DSimulator';
-import Silicon3DBoard from './Silicon3DBoard';
+
+const Silicon3DBoard = lazy(() => import('./Silicon3DBoard'));
 import {
   UsrBitCellCanvas,
   Usr4BitSliceCanvas,
@@ -304,7 +305,17 @@ export default function SimulatorStudio() {
 
       {/* Active Interactive Diagram (Main OR Subcircuit OR Optional 3D) */}
       {viewMode === '3d' ? (
-        <Silicon3DBoard q={q} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+        <Suspense
+          fallback={
+            <div className="rounded-2xl border border-emerald-200 bg-white p-12 text-center shadow-sm">
+              <div className="inline-block h-7 w-7 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-600 mb-3" />
+              <p className="text-sm font-extrabold text-emerald-900">Loading Interactive 3D Silicon Board...</p>
+              <p className="text-xs text-slate-500 mt-1">Initializing Three.js WebGL scene</p>
+            </div>
+          }
+        >
+          <Silicon3DBoard q={q} s={s} f={f} extSR={extSR} extSL={extSL} clr={clr} microStep={microStep} />
+        </Suspense>
       ) : activeTab === 'main' ? (
         <Circuit2DSimulator
           q={q}
